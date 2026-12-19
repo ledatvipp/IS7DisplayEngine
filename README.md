@@ -43,13 +43,14 @@ manifest.json
 model.json
 ```
 
-Asset mẫu đã đóng gói tại [`assets/archives/emberfox.ldpet`](assets/archives/emberfox.ldpet) và [`assets/archives/sky_dragon.ldpet`](assets/archives/sky_dragon.ldpet). Tạo archive từ JSON:
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\jade_dragon.ldpet
 
 ```powershell
 .\gradlew.bat :engine-tools:installDist
 .\engine-tools\build\install\engine-tools\bin\engine-tools.bat pack assets\models\emberfox.json assets\archives\emberfox.ldpet
 .\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\emberfox.ldpet
 .\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\sky_dragon.ldpet
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\jade_dragon.ldpet
 ```
 
 Archive loader chặn path traversal, duplicate entry, file mở rộng quá giới hạn, entry ngoài JSON và zip expansion vượt 16 MiB.
@@ -67,6 +68,16 @@ Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong vi
 Sky Dragon được bắt đầu bằng một ảnh concept để khóa silhouette. Các điểm nối bắt buộc phải chồng mép gồm cổ → đầu, vai → cánh, thân → chân và thân → đuôi. Quả cầu sáng là hiệu ứng bay quanh pet, không phải bộ phận cơ thể.
 
 ![Concept Sky Dragon liền khối](docs/images/sky-dragon-concept.png)
+
+#### Jade Dragon block-display sample
+
+![Jade Dragon concept sheet](docs/images/jade-dragon-concept-sheet.png)
+
+Jade Dragon được dựng theo sheet tham chiếu với thân rồng nhiều đốt, đầu sừng và râu, bốn chân, bụng sáng, đuôi vàng và palette vanilla emerald, green concrete, oxidized copper, smooth sandstone, gold, bone, black concrete và ochre froglight. Archive có 29 bones, 116 parts và hai clip idle/glide.
+
+| Jade Dragon trong Studio | Jade Dragon side view |
+|---|---|
+| ![Jade Dragon Iso](docs/images/jade-dragon-studio-iso.png) | ![Jade Dragon side](docs/images/jade-dragon-studio-side.png) |
 
 #### Kết quả Studio sau khi bám concept
 
@@ -125,4 +136,3 @@ Visual proof trên Minecraft Java 1.21.11, per-viewer LOD, packet ordering live,
 ## 📄 License
 
 Chưa chốt license pháp lý. Asset mẫu trong repo là nội dung nguyên bản.
-
