@@ -16,7 +16,7 @@
 |---|---|---|
 | 0 Foundation | PARTIAL | Java 21, Gradle, Paper API, PacketEvents compile. Real staging server/client unavailable. |
 | 1 Integrated packet slice | PARTIAL | `.ldpet` ZIP reader/writer, security test, PacketEvents packet renderer compile, Studio export/build. Live client and zero-world-entity proof BLOCKED. |
-| 2 Animation/polished pet | PARTIAL | Existing core clip tests and Ember Fox source archive. Studio now imports bone hierarchies, plays embedded clips and writes basic rotation keyframes. Full mixer/state machine and live animation proof NOT RUN. |
+| 2 Animation/polished pet | PARTIAL | Core clip tests, Ember Fox and Sky Dragon archives. Studio imports bone hierarchies, reads array/object transforms, plays embedded clips and writes basic rotation keyframes. Full mixer/state machine and live animation proof NOT RUN. |
 | 3 Authoring/reload | PARTIAL | CLI pack/inspect/validate, Studio export, plugin transactional-safe archive read path started. Full invalid-reload regression and SDK atomic ops NOT RUN. |
 | 4 Scale/LOD | NOT STARTED | No per-viewer LOD, visibility culling, dirty metadata or B0–B8 benchmark. |
 | 5 Compatibility | NOT STARTED | No live Paper/Purpur/Folia/Velocity/Geyser/Bedrock matrix. |
@@ -31,6 +31,7 @@
 CLI pack articulated_arm          PASS
 CLI pack emberfox                 PASS
 CLI inspect emberfox.ldpet        PASS
+CLI validate sky_dragon.ldpet      PASS
 Studio browser smoke import/key/export PASS
 ```
 

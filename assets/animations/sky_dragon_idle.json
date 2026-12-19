@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "is7mc:sky_dragon_idle",
+  "durationSeconds": 2.4,
+  "loop": true,
+  "tracks": [
+    {
+      "bone": "body",
+      "channel": "TRANSLATION",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "t": 1.2,
+          "value": [
+            0,
+            0.025,
+            0
+          ]
+        },
+        {
+          "t": 2.4,
+          "value": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "bone": "wing_left",
+      "channel": "ROTATION",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "t": 1.2,
+          "value": [
+            0,
+            0,
+            0.087156,
+            0.996195
+          ]
+        },
+        {
+          "t": 2.4,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "bone": "wing_right",
+      "channel": "ROTATION",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "t": 1.2,
+          "value": [
+            0,
+            0,
+            -0.087156,
+            0.996195
+          ]
+        },
+        {
+          "t": 2.4,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "bone": "tail_2",
+      "channel": "ROTATION",
+      "keys": [
+        {
+          "t": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "t": 1.2,
+          "value": [
+            0,
+            0.04362,
+            0,
+            0.999048
+          ]
+        },
+        {
+          "t": 2.4,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "events": []
+}

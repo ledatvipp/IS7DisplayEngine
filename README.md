@@ -43,12 +43,13 @@ manifest.json
 model.json
 ```
 
-Asset mẫu đã đóng gói tại [`assets/archives/emberfox.ldpet`](assets/archives/emberfox.ldpet). Tạo archive từ JSON:
+Asset mẫu đã đóng gói tại [`assets/archives/emberfox.ldpet`](assets/archives/emberfox.ldpet) và [`assets/archives/sky_dragon.ldpet`](assets/archives/sky_dragon.ldpet). Tạo archive từ JSON:
 
 ```powershell
 .\gradlew.bat :engine-tools:installDist
 .\engine-tools\build\install\engine-tools\bin\engine-tools.bat pack assets\models\emberfox.json assets\archives\emberfox.ldpet
 .\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\emberfox.ldpet
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\sky_dragon.ldpet
 ```
 
 Archive loader chặn path traversal, duplicate entry, file mở rộng quá giới hạn, entry ngoài JSON và zip expansion vượt 16 MiB.
@@ -59,11 +60,15 @@ Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → 
 
 ### Ảnh chụp thật từ Studio
 
-Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở sample `emberfox.ldpet`.
+Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở các sample `.ldpet`.
 
 | Góc Iso | Góc Front |
 |---|---|
 | ![Ember Fox trong LDPet Studio, góc Iso](docs/images/emberfox-studio-iso.png) | ![Ember Fox trong LDPet Studio, góc Front](docs/images/emberfox-studio-front.png) |
+
+| Sky Dragon, góc Iso | Sky Dragon, góc Front |
+|---|---|
+| ![Sky Dragon trong LDPet Studio, góc Iso](docs/images/sky-dragon-studio-iso.png) | ![Sky Dragon trong LDPet Studio, góc Front](docs/images/sky-dragon-studio-front.png) |
 
 Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.md`](docs/SDK.md) và [`docs/FORMAT.md`](docs/FORMAT.md).
 

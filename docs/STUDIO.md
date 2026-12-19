@@ -21,5 +21,6 @@ Mở URL local Vite hiển thị. Studio có viewport Three.js với orbit camer
 - **Mở asset** đọc `manifest.json` và `model.json` từ `.ldpet`, sau đó dựng bone hierarchy thật trong viewport.
 - **Export .ldpet** giữ `manifest.json`, `model.json`, animation references và các clip Studio đã chỉnh dưới `animations/*.json`.
 - Renderer dùng block material preview theo `blockState`. Preview này giúp kiểm tra bố cục và transform, còn màu block không thay thế kiểm tra rendering trên client Minecraft.
+- Sample `sky_dragon.ldpet` dùng các đoạn thân overlap có chủ đích, cánh có bone tip riêng và animation idle/flight để kiểm tra độ liền mạch của pet nhiều khớp.
 
 Studio vẫn chưa có undo/redo, LOD inspector, item model preview hay live Minecraft capture. Các mục đó cần contract và acceptance gate riêng.
