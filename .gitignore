@@ -1,0 +1,9 @@
+.gradle-dist/
+.gradle/
+**/build/
+*.iml
+.idea/
+.vscode/
+plugins/
+server/
+*.log

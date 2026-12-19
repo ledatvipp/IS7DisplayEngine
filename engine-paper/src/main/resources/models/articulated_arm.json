@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "is7mc:articulated_arm",
+  "displayName": "Articulated Arm",
+  "units": "block",
+  "basis": "engine_y_up_z_forward",
+  "bones": [
+    {"id":"root","pivot":[0,0,0]},
+    {"id":"upper","parent":"root","pivot":[0,0.65,0]},
+    {"id":"forearm","parent":"upper","pivot":[0,0.6,0]},
+    {"id":"hand","parent":"forearm","pivot":[0,0.5,0]}
+  ],
+  "parts": [
+    {"id":"base","bone":"root","type":"block","blockState":"minecraft:polished_deepslate","translation":[0,-0.1,0],"scale":[0.7,0.2,0.7]},
+    {"id":"upper","bone":"upper","type":"block","blockState":"minecraft:oxidized_copper","translation":[0,0.3,0],"scale":[0.22,0.65,0.22]},
+    {"id":"forearm","bone":"forearm","type":"block","blockState":"minecraft:prismarine","translation":[0,0.3,0],"scale":[0.18,0.55,0.18]},
+    {"id":"hand","bone":"hand","type":"block","blockState":"minecraft:gold_block","translation":[0,0.12,0],"scale":[0.28,0.24,0.28]},
+    {"id":"indicator","bone":"hand","type":"item","itemMaterial":"minecraft:amethyst_shard","translation":[0,0.25,0],"scale":[0.4,0.4,0.4],"lodGroup":"detail"}
+  ],
+  "animations": ["is7mc:arm_idle"]
+}

@@ -1,0 +1,4 @@
+dependencies { implementation project(':engine-core'); compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT' }
+java { withSourcesJar() }
+jar { archiveBaseName = 'IS7DisplayEngine' }
+processResources { filesMatching('plugin.yml') { expand(version: project.version) } }

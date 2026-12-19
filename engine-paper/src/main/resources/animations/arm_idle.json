@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "is7mc:arm_idle",
+  "durationSeconds": 2.4,
+  "loop": true,
+  "tracks": [
+    {"bone":"upper","channel":"rotation","keys":[{"t":0,"value":[0,0,0,1]},{"t":1.2,"value":[0.087156,0,0,0.996195]},{"t":2.4,"value":[0,0,0,1]}]},
+    {"bone":"hand","channel":"rotation","keys":[{"t":0,"value":[0,0,0,1]},{"t":1.2,"value":[0,0.130526,0,0.991445]},{"t":2.4,"value":[0,0,0,1]}]}
+  ],
+  "events": []
+}

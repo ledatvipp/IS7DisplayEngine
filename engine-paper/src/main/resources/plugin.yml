@@ -1,0 +1,15 @@
+name: IS7DisplayEngine
+version: ${version}
+main: io.ledat.is7display.paper.DisplayEnginePlugin
+api-version: '1.21'
+author: ledatvipp
+description: Data-driven BlockDisplay and ItemDisplay model engine for IS7MC
+commands:
+  is7display:
+    description: Manage display models
+    usage: /is7display <spawn|remove|list|reload>
+    permission: is7display.admin
+permissions:
+  is7display.admin:
+    description: Manage IS7DisplayEngine instances
+    default: op

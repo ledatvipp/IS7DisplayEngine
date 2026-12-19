@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IS7 Display Engine model",
+  "type": "object",
+  "required": ["schemaVersion", "id", "bones", "parts"],
+  "properties": { "schemaVersion": {"const":1}, "id":{"type":"string","pattern":"^[a-z0-9_.-]+:[a-z0-9_.-]+$"}, "bones":{"type":"array","maxItems":128}, "parts":{"type":"array","maxItems":256} }
+}
