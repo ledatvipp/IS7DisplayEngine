@@ -1,4 +1,5 @@
-dependencies { implementation project(':engine-core'); compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT' }
+dependencies { implementation project(':engine-core'); compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'; compileOnly 'com.github.retrooper:packetevents-api:2.11.2' }
 java { withSourcesJar() }
 jar { archiveBaseName = 'IS7DisplayEngine' }
 processResources { filesMatching('plugin.yml') { expand(version: project.version) } }
+

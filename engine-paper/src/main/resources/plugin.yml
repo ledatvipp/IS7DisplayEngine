@@ -1,15 +1,18 @@
-name: IS7DisplayEngine
+name: LeDatHPet
 version: ${version}
-main: io.ledat.is7display.paper.DisplayEnginePlugin
+main: io.ledat.is7display.paper.LeDatHPetPlugin
 api-version: '1.21'
 author: ledatvipp
-description: Data-driven BlockDisplay and ItemDisplay model engine for IS7MC
+description: Packet-only LeDatHPet virtual Display Entity engine for IS7MC
 commands:
-  is7display:
+  ldpet:
     description: Manage display models
-    usage: /is7display <spawn|remove|list|reload>
-    permission: is7display.admin
+    usage: /ldpet <spawn|remove|list|reload|stats>
+    permission: ldpet.admin
 permissions:
-  is7display.admin:
-    description: Manage IS7DisplayEngine instances
+  ldpet.admin:
+    description: Manage LeDatHPet virtual instances
     default: op
+
+depend: [packetevents]
+

@@ -1,151 +1,98 @@
-# IS7 Display Engine — Engine hiển thị 3D cho Minecraft ✨
+# LeDatHPet · LDPet Studio ✨
 
-![IS7 Display Engine](docs/images/emberfox.svg)
+![Ember Fox](docs/images/emberfox.svg)
 
-**IS7 Display Engine** là engine mã nguồn mở dành cho các pet, crop, boss và vật thể hoạt ảnh trong hệ sinh thái Analytics / All Star của IS7MC. Engine ghép mô hình từ `BlockDisplay` và `ItemDisplay`, dùng asset JSON có version, skeleton xương, keyframe animation và renderer Bukkit. Không bắt buộc resource pack cho chế độ vanilla.
+LeDatHPet là ecosystem tạo pet 3D animated cho IS7MC. V2 dùng **`.ldpet` ZIP + JSON**, renderer Java **100% PacketEvents virtual Display Entity**, và một Studio/SDK/plugin tích hợp cùng contract.
 
-> 🎯 Mục tiêu của bản đầu tiên là một lõi nhỏ, kiểm chứng được và có thể mở rộng. Mọi claim về client thật, hiệu năng hay tương thích đều được đánh dấu bằng bằng chứng trong [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+> ⚠️ Repository đang ở integrated vertical slice. Các gate cần Minecraft server/client thật được đánh dấu minh bạch trong [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
-## 🌟 Điểm nổi bật
+## 🧭 Kiến trúc
 
-- 🧱 **Mô hình data-driven** — tạo model mới bằng JSON, không cần viết Java class mới.
-- 🦴 **Skeleton FK** — parent/child, pivot, quaternion, scale và transform theo cây.
-- 🎞️ **Animation clip** — keyframe rotation/translation/scale, loop, nội suy quaternion slerp.
-- 🪄 **Vanilla renderer** — BlockDisplay và ItemDisplay thật, `persistent=false`, cleanup khi plugin tắt.
-- 🦊 **Asset mẫu Ember Fox** — 44 render parts, 14 bones, idle + walk clip nguyên bản.
-- 🛡️ **Validation** — chặn file lớn, schema sai, cycle xương, parent thiếu, scale không hợp lệ.
-- 🔧 **CLI local-first** — validate asset offline trước khi đưa vào server.
+![Architecture](docs/images/architecture.svg)
 
-![Sơ đồ kiến trúc](docs/images/architecture.svg)
+- `engine-api` — contract vector, quaternion, transform, model, animation
+- `engine-core` — compiler, FK math, clip player, ZIP+JSON archive validator
+- `engine-paper` — plugin LeDatHPet và PacketEvents virtual renderer
+- `engine-tools` — CLI validate, inspect, pack
+- `studio` — Three.js local editor và `.ldpet` exporter
 
-## 🚀 Cài đặt nhanh
+## 🚀 Build
 
-### Yêu cầu
-
-- Paper hoặc Purpur có API tương thích Minecraft Java `1.21.11`.
-- Java 21 trở lên. Build đã được chạy bằng Java 21.
-- Gradle Wrapper hoặc Gradle 8.10.2.
-
-### Build
+### Java
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
-.\gradlew.bat clean build
+.\gradlew.bat clean test
+.\gradlew.bat :engine-paper:build
 ```
 
-JAR sau khi build nằm tại `engine-paper/build/libs/IS7DisplayEngine-0.1.0.jar`.
+### Studio
 
-### Cài vào server staging
-
-1. Tắt server staging.
-2. Chép JAR vào thư mục `plugins/`.
-3. Bật server và chờ log `IS7DisplayEngine enabled`.
-4. Dùng quyền operator hoặc permission `is7display.admin`.
-5. Chạy `/is7display list` rồi `/is7display spawn is7mc:emberfox`.
-6. Xóa instance bằng `/is7display remove <uuid>`.
-
-Plugin tự tạo `plugins/IS7DisplayEngine/models/` và `animations/` từ asset mẫu lần đầu bật. Chỉnh asset trong thư mục này rồi dùng `/is7display reload` để compile transaction đơn giản ở main thread. Bản hiện tại không tự xóa asset người dùng.
-
-## 🎮 Lệnh và quyền
-
-| Lệnh | Mục đích |
-|---|---|
-| `/is7display list` | Liệt kê model và instance đang quản lý |
-| `/is7display spawn <model-id>` | Spawn model tại vị trí người chơi |
-| `/is7display remove <uuid>` | Xóa toàn bộ display thuộc instance |
-| `/is7display reload` | Đọc lại model và animation JSON |
-| `/is7display help` | Hiện hướng dẫn ngắn |
-
-Permission quản trị là `is7display.admin`, mặc định chỉ operator.
-
-## 🧩 Asset JSON
-
-Mô hình mẫu đầy đủ ở [`assets/models/emberfox.json`](assets/models/emberfox.json). Cấu trúc tối thiểu:
-
-```json
-{
-  "schemaVersion": 1,
-  "id": "is7mc:my_pet",
-  "displayName": "My Pet",
-  "units": "block",
-  "basis": "engine_y_up_z_forward",
-  "bones": [
-    {"id":"root", "pivot":[0,0,0]},
-    {"id":"head", "parent":"root", "pivot":[0,1,0]}
-  ],
-  "parts": [
-    {"id":"body", "bone":"root", "type":"block",
-     "blockState":"minecraft:orange_wool",
-     "translation":[0,0,0], "scale":[0.5,0.5,0.8]},
-    {"id":"eye", "bone":"head", "type":"item",
-     "itemMaterial":"minecraft:amethyst_shard",
-     "translation":[0,0,0.2], "scale":[0.2,0.2,0.2]}
-  ]
-}
+```powershell
+npm install --prefix studio
+npm run build --prefix studio
+npm run dev --prefix studio
 ```
 
-### Quy ước transform
+## 📦 Asset `.ldpet`
 
-- Trục `+Y` hướng lên, `+Z` hướng trước, `+X` hướng phải.
-- Quaternion dùng thứ tự `[x,y,z,w]` và được chuẩn hóa khi load.
-- Pivot của bone là offset trong không gian local của parent.
-- Part `CENTER` dùng origin `[-0.5,-0.5,-0.5]` để khớp khối đơn vị của BlockDisplay.
-- Hệ số scale phải dương và hữu hạn.
-- `type` hiện hỗ trợ `block`, `item`; `text` được giữ trong schema API và chưa render trong Bukkit adapter.
+Archive bắt buộc có:
 
-Animation dùng giây trong file, ví dụ [`assets/animations/emberfox_idle.json`](assets/animations/emberfox_idle.json). Key rotation nội suy bằng shortest-path quaternion slerp, không cộng dồn Euler.
+```text
+manifest.json
+model.json
+```
 
-## 🛠️ CLI validate
+Asset mẫu đã đóng gói tại [`assets/archives/emberfox.ldpet`](assets/archives/emberfox.ldpet). Tạo archive từ JSON:
 
 ```powershell
 .\gradlew.bat :engine-tools:installDist
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\models\emberfox.json
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat pack assets\models\emberfox.json assets\archives\emberfox.ldpet
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\emberfox.ldpet
 ```
 
-Kết quả hợp lệ có dạng `PASS is7mc:emberfox bones=14 parts=44 animations=2`. Asset sai sẽ trả lỗi có đường dẫn field và dừng trước khi spawn.
+Archive loader chặn path traversal, duplicate entry, file mở rộng quá giới hạn, entry ngoài JSON và zip expansion vượt 16 MiB.
 
-## 🧪 Kiểm thử và bằng chứng
+## 🎨 Studio
 
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
-.\gradlew.bat :engine-core:test :engine-paper:build
+Mở Studio bằng `npm run dev --prefix studio`. Editor hiện có viewport orbit, thêm block, hierarchy, transform inspector, timeline scrubber và export `.ldpet`. File Studio export được dùng trực tiếp với CLI và plugin, không cần sửa Java hay build lại JAR.
+
+Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.md`](docs/SDK.md) và [`docs/FORMAT.md`](docs/FORMAT.md).
+
+## 🛰️ Packet-only plugin
+
+Plugin yêu cầu PacketEvents 2.11.2 khi chạy. Copy JAR vào `plugins/LeDatHPet/`, đặt `.ldpet` vào `plugins/LeDatHPet/model/`, rồi dùng:
+
+```text
+/ldpet reload
+/ldpet list
+/ldpet spawn is7mc:emberfox
+/ldpet stats
+/ldpet remove <uuid>
 ```
 
-Core hiện có test cho:
+Renderer chỉ gửi virtual spawn, metadata và destroy packet cho viewer. Source không gọi `World.spawnEntity`, không tạo Bukkit Display entity và không có real-entity fallback khi PacketEvents thiếu.
 
-- parent rotation và parent-child composition;
-- phát hiện cycle trong skeleton;
-- quaternion `q` và `-q` khi slerp;
-- clip loop và nội suy rotation.
+## ✅ Kiểm thử hiện tại
 
-Báo cáo phase, lệnh đã chạy, hash JAR và giới hạn môi trường nằm trong [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md). Ảnh SVG trong README là minh họa vector nguyên bản được tạo cho repo, không phải screenshot Minecraft.
+```text
+:engine-core:test                 PASS
+:engine-paper:compileJava         PASS
+:npm run build --prefix studio    PASS
+CLI pack + inspect .ldpet          PASS
+```
 
-## 🧱 Kiến trúc module
+Visual proof trên Minecraft Java 1.21.11, per-viewer LOD, packet ordering live, performance B0–B8, Folia, Purpur, Geyser và Bedrock hiện `BLOCKED` hoặc `NOT RUN` do môi trường chưa có server/client staging. Không coi compile là bằng chứng rendering.
 
-| Module | Vai trò |
-|---|---|
-| `engine-api` | Vec3, Quaternion, Transform, model/animation contracts |
-| `engine-core` | JSON loader, semantic validation, compiler, matrix math, clip player |
-| `engine-paper` | Plugin Paper, renderer Bukkit, commands, lifecycle cleanup |
-| `engine-tools` | CLI validate offline |
+## 📚 Tài liệu
 
-## ⚡ Hiệu năng và giới hạn hiện tại
+- [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md)
+- [`docs/PACKET_PROTOCOL.md`](docs/PACKET_PROTOCOL.md)
+- [`docs/ANIMATION.md`](docs/ANIMATION.md)
+- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)
+- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
+- [`plan.md`](plan.md)
 
-- Scheduler dùng **một task chung mỗi tick**, không tạo task riêng cho từng part.
-- Mỗi part là một entity display nên số lượng part ảnh hưởng trực tiếp tới client/server.
-- Bukkit renderer đang update transform mỗi tick cho instance đang sống. Chưa có packet renderer, LOD theo viewer, dirty tracking hay benchmark B0–B6.
-- Chưa tuyên bố hỗ trợ Folia, Geyser/Bedrock, PacketEvents, Three.js editor hoặc IK.
-- Không dùng display entity làm collision hoặc gameplay authority.
+## 📄 License
 
-## 📁 Tài liệu
-
-- [`plan.md`](plan.md) — master plan và acceptance gates.
-- [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) — trạng thái có bằng chứng.
-- [`assets/schema/model.schema.json`](assets/schema/model.schema.json) — JSON Schema khởi đầu.
-- [`docs/COORDINATES.md`](docs/COORDINATES.md) — quy ước tọa độ và origin.
-- [`docs/FORMAT.md`](docs/FORMAT.md) — contract JSON và giới hạn an toàn.
-
-## 📄 Giấy phép
-
-Repo hiện chưa chốt license pháp lý. Hãy thêm license phù hợp trước khi phát hành công khai. Asset mẫu là nội dung nguyên bản của repo.
-
+Chưa chốt license pháp lý. Asset mẫu trong repo là nội dung nguyên bản.

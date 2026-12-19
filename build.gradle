@@ -5,10 +5,11 @@ plugins {
 allprojects {
     group = 'io.ledat.is7display'
     version = '0.1.0'
-    repositories { mavenCentral(); maven { url = 'https://repo.papermc.io/repository/maven-public/' } }
+    repositories { mavenCentral(); maven { url = 'https://repo.papermc.io/repository/maven-public/' }; maven { url = 'https://repo.codemc.io/repository/maven-releases/' } }
 }
 subprojects {
     apply plugin: 'java-library'
     tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
     tasks.withType(Test).configureEach { useJUnitPlatform(); testLogging { events 'passed', 'failed', 'skipped' } }
 }
+

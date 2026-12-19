@@ -1,198 +1,248 @@
-# MASTER PLAN — IS7MC Display Entity Engine
+# MASTER PLAN V2 — LeDatHPet / LDPet Studio / Packet Display Engine
 
-> Version: 1.0 — 2026-12-19  
-> Target: Minecraft Java 1.21.11, Paper/Purpur, Java 21+ (verify exact runtime requirements before pinning versions), optional Folia and Geyser/Floodgate.  
-> Audience: AI coding agents (Codex, Antigravity, Claude Code) and IS7MC developers.  
-> Working project name: **IS7DisplayEngine** (rename if repository already has a name).  
-> Status: technical implementation plan, NOT an implemented or benchmarked product.
+> Version: 2.0 — 2026-12-19  
+> Target product: LeDatHPet for IS7MC Network.  
+> Primary target: Minecraft Java Edition 1.21.11, Paper/Purpur, Java 21+ (verify actual runtime requirements).  
+> Architecture decision: **.ldpet = versioned ZIP + JSON; Java render backend = 100% packet-based virtual Display Entities; Studio + SDK + plugin = one integrated product and monorepo.**  
+> Status: implementation specification, not an implemented or benchmarked engine.
 
-## 0. MASTER INSTRUCTION FOR THE AI IMPLEMENTER
+## 0. AI IMPLEMENTER — READ FIRST
 
-You are the principal engine programmer, technical artist, tools developer and QA engineer for IS7MC. Build a production-oriented 3D Display Entity engine, not merely a demo plugin that spawns a few blocks. The primary product is an AI-friendly model/animation pipeline that can generate attractive, detailed, animated Minecraft pets, animals, mythical beasts and bosses using vanilla BlockDisplay and ItemDisplay. A separate visual editor and an optional optimized renderer are part of the roadmap.
+You are the principal engine programmer, technical artist, editor/SDK developer, protocol engineer and QA engineer for LeDatHPet. Build a production-oriented engine able to create, preview, validate, optimize, package and render original detailed animated pets, mythical beasts and other articulated models without recompiling plugin code for every asset.
 
-### Mandatory workflow
-1. INSPECT: read AGENTS.md, existing source, build files, dependencies, plugin conventions and test environment. Determine whether this is a new repo or an existing project. Never overwrite unrelated work.
-2. PLAN: create/update IMPLEMENTATION_STATUS.md with the phase checklist, dependency versions, assumptions, risks and evidence links. Break each phase into testable tasks.
-3. EXECUTE: implement the smallest working vertical slice first. Reuse existing conventions. Do not create empty abstractions, stub features, fake tests, fake sample screenshots or pretend that unrun commands succeeded.
-4. VERIFY: compile, run unit/integration tests, deploy to an isolated real test server, render and inspect the actual model. Test each feature immediately after implementation. Test visuals using a real Java client whenever possible; preview alone is not proof of in-game correctness.
-5. CLEANUP: remove orphan entities, temporary worlds, test listeners, temporary files and unused dependencies. Do not stop or modify production services without permission.
-6. REPORT: record exact commands, build output, test runs, screenshots/video, measurements, known limits and which requirements are not implemented.
-7. Continue through the phases in order; if a prerequisite is unavailable, finish independent work and explicitly mark the blocked verification. Never claim compatibility based solely on compilation.
+This V2 replaces V1 architecture decisions. If the old AGENTS.md says Bukkit renderer first, optional PacketEvents, a standalone editor as later independent work, or real display entities, those statements are obsolete. Update that file consistently. Keep general safety, testing and repository instructions.
 
-### Priorities
-- P0: vanilla Java visual quality, correct transformations/pivots, smooth animation, reliable lifecycle, model format, automated tests.
-- P1: efficient AI authoring, editor, animation state/IK, practical optimization, quality asset pack.
-- P2: independent packet renderer, advanced LOD, verified Folia and Bedrock integrations; never block the first working Java version.
-- Keep real gameplay authority separate from rendering. Simpler and verifiable beats over-engineered.
-- Do not copy proprietary ModelEngine/ItemsAdder/Nexo code, models or UI. Build an original implementation with original demo assets. Integrations must be explicit and licensed appropriately.
+### Non-negotiable decisions
+- Every visual pet part in Java is a **client-side virtual BlockDisplay, ItemDisplay or TextDisplay**. Never spawn real Bukkit/NMS display entities in a production path, debug path, test fixture renderer or fallback. The plugin may use supported Paper APIs for gameplay, scheduler, world/owner snapshots and commands; that is NOT a Bukkit rendering backend.
+- PacketEvents is the required Java render transport; pin a compatible version and fail clearly/disable rendering safely when unavailable. There is no silent real-entity renderer fallback.
+- Logical pet gameplay state is authoritative on server and independent of network entity IDs. A standalone pet does not need a hidden mob/armor stand/display entity for every part or bone. Existing real mobs may act as optional external anchors without being created by this renderer.
+- Model format is **ZIP container with UTF-8 JSON** and extension .ldpet. Source is canonical, human/AI authorable and self-contained. No executable code or embedded dependencies in model archives.
+- LDPet Studio is a required deliverable from the first vertical slice: a real interactive model editor and animation editor, not a disconnected visual demo or an optional project postponed until after server development.
+- Studio, SDK/CLI, compiler and plugin use the same format, schema, transform conventions, asset version, migration rules, reference fixtures and release cycle. Changing a model in Studio must produce a .ldpet which the actual plugin reads directly.
+- Vanilla Java clients must render supported assets without resource pack. Enhanced mode may optionally use resource packs; it does not replace vanilla mode.
+- For Bedrock, implement an independent verified packet/protocol translation or resource-pack-backed adapter if feasible. Unsupported clients must degrade safely without spawning real displays or claiming full parity.
+- Never fake an implementation, successful test, in-game screenshot, benchmark, compatibility claim or API. A blocked test is not a pass.
 
-## 1. Product goals and scope
+### Workflow
+1. INSPECT repository, AGENTS.md, existing LeDatHPet source/API, dependencies, git status, target server, local tools and staging client availability. Respect existing gameplay features and user changes.
+2. PLAN maintain IMPLEMENTATION_STATUS.md with milestone checklist, dependency versions, evidence, assumptions and blockers. Write architecture decisions where required.
+3. IMPLEMENT shared vertical slices: Studio/SDK → archive → validate/compile → packet rendering → real client → feedback. Avoid giant all-at-once scaffolding.
+4. VERIFY compile, run tests, deploy ONLY to isolated staging, test features as they are built, render and inspect real game visual results. Studio preview is not proof of Minecraft correctness.
+5. FIX then re-test; clean up virtual entities/connections/jobs on every lifecycle path; preserve unrelated work.
+6. REPORT actual commands, artifacts, screenshots/video, measurements, failing/blocked tests, and next actions. Continue through phases as prerequisites permit.
+7. Do not modify production services, publish externally, copy proprietary models/UI/code, or introduce network services without appropriate authorization. Original assets and local-first tools.
 
-### 1.1 Product
-A reusable engine for server-side 3D entities assembled from Minecraft block/item geometry. Each model is data-driven, consists of a tree of bones and render parts, has a library of animation clips, and can be attached to a world position, real mob, player or controller. Assets should be authorable manually, by editor or through local AI tools without requiring Java code per model.
+## 1. Product and success scenario
 
-Target use cases:
-- Custom pets, companion animals and mounts, e.g. fox, wolf, cat, eagle, nine-tailed fox, dragon, phoenix, qilin.
-- MythicMobs bosses, detailed decorative objects, NPC props and articulated statues.
-- Later: skill visuals, wings/accessories and generic animated entities.
+### End-to-end acceptance demonstration (mandatory)
+1. Open LDPet Studio using one documented local command or launcher, create a new original fox/dragon in 3D, set parts, bones, pivots and clips, preview and inspect multi-angle render.
+2. Click Export LDPet; Studio runs schema/semantic validation and writes a valid ZIP+JSON archive, e.g. dragon.ldpet.
+3. Put exactly that file into plugins/LeDatHPet/model/ on a staging Paper/Purpur server.
+4. Run model reload and spawn command or configured pet behavior; no Java source change, JAR rebuild or mandatory resource pack.
+5. One real Java client sees the detailed animated pet; another at different distance sees its per-viewer LOD. Teleport, relog, world switch, owner quit, reload and plugin disable leave no virtual ghosts.
+6. Edit the original asset in Studio, re-export, safely hot-reload and confirm new appearance/animation; invalid archive must leave old loaded revision functioning.
+7. Use SDK/CLI to change/produce the same asset without GUI, re-open in Studio and compare with runtime. All paths use the same archive contract.
+8. Show proof: Studio screenshot, exported archive, archive validation log, real Minecraft screenshot/video from multiple angles and performance/lifecycle evidence.
 
-### 1.2 Two asset modes
-- **Vanilla:** standard unmodified Java client, no mandatory server resource pack. Geometry from existing block states and item models; visual fidelity is limited by primitive and material availability.
-- **Enhanced:** optional custom item assets/resource pack for fewer, more complex render parts. Pack version/hash, delivery status, fallback and asset mapping are explicit. Do not silently require a resource pack for vanilla mode.
+### Product scope
+Pets, companions, creatures, mounts, attachments, decorative objects and boss visuals. Existing LeDatHPet gameplay/persistence/economy behavior should remain compatible; render core contains no economy dependency. Optional MythicMobs/Nexo/ItemsAdder integrations are isolated. Logical pets can move with their owner or follow a path, but the virtual model has no natural physics/hitbox and cannot be treated as a real mob.
 
-### 1.3 Non-goals for the first release
-- No arbitrary polygons, shader implementation or soft-body skin deformation in vanilla BlockDisplay. A bone drives rigid display parts.
-- No custom client mod required; no GPU rendering service on the Minecraft server.
-- No pet economy, combat balancing, ownership database or full pathfinding rewrite. Pet gameplay is an optional integration after render core works.
-- No promise of pixel-perfect Java/Bedrock parity.
-- No promise of 60 FPS on every client or unlimited entities. Measure real client and server costs.
+### Modes and limitations
+- VANILLA: legal block states and item models, standard unmodified Java client. Rigid per-display geometry, no arbitrary custom polygons, bone skin deformation or shader magic.
+- ENHANCED: optional custom item models/resource pack with declared pack requirements, pack hash/version, accepted/refused/unknown client state plus vanilla variant. Pack generation/integration must be explicit; an .ldpet is not itself a client resource pack. Optimize by baking static detail into one item model per rigid bone only when appearance is preserved.
+- Do not promise universal 60 FPS, zero MSPT, zero packets, arbitrary versions, or pixel-identical Bedrock.
 
-## 2. System architecture
+## 2. One integrated architecture
 
 ```mermaid
 flowchart TD
-  AI[AI authoring / local SDK] --> Asset[Versioned model + animation assets]
-  Editor[Three.js editor or Blockbench importer] --> Asset
-  Asset --> Validate[Schema + semantic validator]
-  Validate --> Compile[Compiler / immutable model templates]
-  Compile --> Runtime[Runtime: model instances + root anchors]
-  Controller[Pet AI / mob / player / world anchor] --> Runtime
-  Runtime --> Animator[State machine + animation mixer + procedural IK]
-  Animator --> Skeleton[FK + pose evaluation]
-  Skeleton --> Visibility[Visibility + LOD + update budget]
-  Visibility --> Bukkit[Bukkit Java renderer]
-  Visibility --> Packet[Optional PacketEvents Java renderer]
-  Visibility --> Bedrock[Optional Geyser adapter]
-  Runtime --> Metrics[Diagnostics + lifecycle + metrics]
+  Artist[Human / AI] --> Studio[LDPet Studio — integrated 3D modeling and animation]
+  Artist --> SDK[SDK / CLI using shared asset commands]
+  Studio --> Contract[Versioned schemas + asset operations]
+  SDK --> Contract
+  Contract --> Archive[.ldpet ZIP + JSON]
+  Archive --> Loader[Safe archive loader + validator]
+  Loader --> Compiler[Canonical Java compiler + immutable template]
+  Compiler --> Preview[Studio preview / canonical conformance fixtures]
+  Compiler --> Runtime[LeDatHPet runtime model registry]
+  Controller[Owner / pet logic / external anchor] --> Runtime
+  Runtime --> Animation[Pose clock + animation mixer + procedural nodes]
+  Animation --> Visibility[Spatial visibility + viewer LOD + budget]
+  Visibility --> Packet[PacketEvents virtual renderer]
+  Packet --> Java[Unmodified Java client]
+  Visibility --> Bedrock[Optional verified Geyser adapter]
+  Runtime --> Metrics[Profiler / lifecycle evidence]
 ```
 
-Data and ownership:
-- Asset definition: immutable, versioned, shareable between model instances.
-- CompiledModel: indexed bone hierarchy, rest transforms, part descriptors, clips, LOD masks and cached static data.
-- ModelInstance: UUID, asset revision, root anchor, animation controller state, pose buffers, selected variants, audience state.
-- RenderHandle: renderer-owned entity handles (real Bukkit entities or per-viewer virtual IDs); never exposed as gameplay identity.
-- Gameplay controller: server-authoritative position, rotation, movement and collision. Renderer is presentation only.
-- Renderers do not independently calculate animation; they consume compiled pose snapshots, with backend-specific conversion.
-- World/platform access stays in adapters, not pure math, parser, compiler or animation modules.
-
-### 2.1 Proposed repository layout (adapt to existing conventions)
+### 2.1 Monorepo
 
 ```text
-/
+LeDatHPet/
   AGENTS.md
-  README.md
+  plan.md
   IMPLEMENTATION_STATUS.md
-  build.gradle.kts
-  settings.gradle.kts
-  gradle/
-  engine-api/                  # public types; no NMS
-  engine-core/                 # schemas, compile, math, skeleton, animation
-  engine-paper/                # plugin, lifecycle, scheduler, Bukkit renderer
-  engine-render-packetevents/   # optional adapter, feature flagged
-  engine-geyser/                # optional adapter, separate deployment
-  engine-tools/                 # CLI, validation, importer, generation SDK
-  editor/                      # TypeScript + Three.js, local-first
+  README.md
+  gradlew / gradlew.bat
+  build.gradle.kts / settings.gradle.kts
+  pnpm-workspace.yaml (or consistent package-manager workspace)
+  modules/
+    ldpet-api/           # extension API, no packet indices
+    ldpet-format/        # ZIP reader/writer, schema, migration
+    ldpet-core/          # compiler, math, skeleton, animation
+    ldpet-render-packet/ # protocol/transport, per-viewer scene
+    ldpet-plugin/        # Paper adapter, pet controller, commands
+    ldpet-cli/           # headless canonical validator/compiler/asset operations
+    ldpet-bedrock/       # optional, separate compatibility boundary
+  studio/               # Three.js + TypeScript, complete integrated editor
+    app/
+    asset-sdk/          # typed editor/AI commands, undo/redo, archive I/O
+    preview/
+    tests/
+  shared/
+    schema/             # single source of truth, JSON Schema
+    fixtures/           # golden matrices, animation samples, archive conformance
+    contracts/          # API/CLI JSON request/response contracts
   assets/
-    schema/
-    models/
-    animations/
-    samples/
+    examples/           # original .ldpet assets and editable sources
   docs/
     FORMAT.md
     COORDINATES.md
     ANIMATION.md
+    STUDIO.md
     SDK.md
+    PACKET_PROTOCOL.md
     PERFORMANCE.md
     COMPATIBILITY.md
   tests/
-    fixtures/
     integration/
     benchmark/
-  evidence/                    # reproducible logs/reports or ignored raw captures
+  scripts/
+  evidence/
 ```
 
-Use Gradle multi-module only if justified by boundaries; a smaller existing repo may use logical packages first. Prefer JOML for math, Jackson or equivalent for JSON, JUnit 5 for unit tests, TypeScript/Vite/Three.js for editor. Verify and pin supported dependency versions (Paper API, PacketEvents, JOML, test tooling); do not blindly install latest or use unnecessary heavy frameworks. Reuse platform-provided JOML where applicable; avoid classloader conflicts. Build the editor separately; do not embed a public web service in the server plugin.
+Adapt naming to discovered repository and existing gameplay source; do not hide a second unrelated implementation beside LeDatHPet. A monorepo can have Java and TS packages, but all build/test/release tasks are coordinated. Pin Gradle/JDK/Node/package-lock dependencies and provide Windows/Linux-friendly scripts. Prefer Gradle, Java 21 target where supported, JOML, JSON parser with explicit limits, JUnit 5, PacketEvents, TypeScript + Three.js. Use one frontend stack; do not implement separate websites/native editors to satisfy multiple bullets.
 
-## 3. Asset format and compiler (P0)
+### Integration mechanics
+- Shared JSON Schema is versioned and checked in; generate TS types or validate schema-derived types (e.g. AJV or equivalent). Java uses validated typed structures. No divergent independently changed model formats.
+- Java server-free CLI invokes the same canonical loader/compiler as plugin. Studio can run it through a controlled local bridge or child process for authoritative semantic validation and conformance. A browser-only path may provide instant local validation but cannot claim canonical compiler parity unless tested.
+- Studio preview implements the documented math contract in TS, with shared golden fixtures and cross-language comparison of matrices, pose interpolation, sampled keyframes, LOD and asset round-trip. Do not require Java roundtrips per animation frame.
+- Studio/SDK use same typed operations (rename bone, reparent preserve pose, add part, set keyframe, mirror, validate, export). CLI/headless tool consumes same operation document or exposes equivalent stable API. Test interchange.
+- One documented launcher opens Studio locally; optional local CLI bridge listens only on loopback, rejects unauthorized origins/tokens and arbitrary shell/filesystem operations, with workspace allowlist. Plugin is not an HTTP server. No data upload by default.
+- Provide root build/test tasks (Java + TS + cross-language conformance), root dev command for Studio, and release bundle with matching JAR, Studio build/launcher, SDK/CLI, examples and schema.
+- Studio deploy/export always saves the actual .ldpet bytes consumed by the plugin. Default manual copy; optional explicit local staging install with atomic copy, path allowlist and confirmation for overwrite. No implicit upload to live server.
 
-### 3.1 Format contract
+## 3. .ldpet archive specification (P0)
 
-Choose one canonical versioned JSON format. It must round-trip losslessly through editor, tools and runtime for fields supported by the schema. Use a JSON Schema plus semantic validation. Document units, defaults, constraints, compatibility and migration strategy. Avoid executable script strings in asset files; use typed, limited procedural nodes.
+### 3.1 File/container contract
+- Standard ZIP container, extension .ldpet, UTF-8 JSON, case-sensitive canonical entry names, no encrypted entries, no nested archives, no executable entries. Deflate/store supported, reproducible packaging where possible. Validate magic/container, not extension alone.
+- One archive = one namespaced asset definition with supported variants, animations and LODs; dependencies cannot refer to arbitrary filesystem/network paths. Prefer self-contained geometry/clips. Explicit allowlisted external asset identifiers are optional.
+- Manifest formatVersion refers to the archive/schema contract, modelVersion to content revision, minimumEngineVersion to required functionality. Never infer format version from filename.
+- Archive includes editable source JSON, not just compiler-specific binary. Compiled representations remain runtime caches, not required for portability.
+- Source archive content hashes (canonical entry hashes + source/archive SHA-256) and verified compiler/target version key cached data; hash proves integrity/change, not author identity. Optional signature is a distinct future feature.
+- Store model id by manifest, not filename. Duplicate ids fail with deterministic diagnostic; no silent last-one-wins. IDs, named clips and sockets use normalized bounded identifiers.
+- Document all required/optional fields, defaults, bounds, unknown fields, extensions, migration behavior and deprecation. JSON Schema + semantic validator, cross-file references resolved before publication. All required files validated even if variant currently unused.
 
-The following is an **illustrative draft schema instance, not a finalized API**. Final implementation must deliver schema plus working fixtures and validator.
+```text
+dragon.ldpet (ZIP)
+  manifest.json                 # required
+  model.json                    # required: parts, sockets, variants, bounds
+  skeleton.json                 # required: bones / bind pose
+  animations/
+    idle.json
+    fly.json
+    attack.json
+  lod/
+    medium.json
+    low.json
+    minimal.json
+  thumbnail.png                 # optional, checked size/dimensions
+  preview/                      # optional bounded metadata/images, not needed at runtime
+  extensions/                   # allowlisted versioned extension JSON only
+```
 
+Animations can be empty for static assets. No mandatory thumbnails. The plugin must not decompress optional preview entries unnecessarily. Resource-pack asset references are explicitly declared, not arbitrary pack installation instructions.
+
+### 3.2 Example draft manifest
 ```json
 {
-  "schemaVersion": 1,
+  "format": "ldpet",
+  "formatVersion": 1,
   "id": "is7mc:emberfox",
   "displayName": "Ember Fox",
+  "modelVersion": "1.0.0",
+  "minimumEngineVersion": "1.0.0",
   "units": "block",
   "basis": "engine_y_up_z_forward",
   "packPolicy": "vanilla",
-  "bones": [
-    {"id": "root", "parent": null, "pivot": [0, 0, 0], "rotation": [0, 0, 0, 1]},
-    {"id": "body", "parent": "root", "pivot": [0, 0.42, 0]},
-    {"id": "head", "parent": "body", "pivot": [0, 0.15, 0.42]},
-    {"id": "tail_01", "parent": "body", "pivot": [0, 0.05, -0.39]},
-    {"id": "tail_02", "parent": "tail_01", "pivot": [0, 0, -0.25]}
-  ],
-  "parts": [
-    {
-      "id": "body_fur",
-      "bone": "body",
-      "type": "block",
-      "blockState": "minecraft:orange_wool",
-      "translation": [0, 0, 0],
-      "rotation": [0, 0, 0, 1],
-      "scale": [0.40, 0.34, 0.72],
-      "origin": "center",
-      "lodGroup": "base"
-    },
-    {
-      "id": "eye_left",
-      "bone": "head",
-      "type": "block",
-      "blockState": "minecraft:black_concrete",
-      "translation": [-0.13, 0.09, 0.18],
-      "scale": [0.045, 0.05, 0.025],
-      "origin": "center",
-      "lodGroup": "detail"
-    }
-  ],
-  "sockets": [
-    {"id": "head_top", "bone": "head", "translation": [0, 0.24, 0]}
-  ],
-  "lods": [
-    {"id": "near", "maxDistance": 12, "groups": ["base", "detail"]},
-    {"id": "far", "maxDistance": 32, "groups": ["base"]}
-  ],
-  "animations": ["is7mc:emberfox_idle", "is7mc:emberfox_walk"],
-  "bounds": {"min": [-0.4, 0, -1.0], "max": [0.4, 1.1, 0.8]}
+  "files": {
+    "model": "model.json",
+    "skeleton": "skeleton.json",
+    "animations": ["animations/idle.json", "animations/walk.json"],
+    "lods": ["lod/medium.json", "lod/low.json"]
+  },
+  "requiredCapabilities": ["block_display", "item_display", "rig_v1"]
 }
 ```
 
-Required capabilities:
-- Bone IDs, unique parent tree, local bind translation/rotation/scale; normalized quaternions [x,y,z,w].
-- Part types block/item/text. Item descriptors include material, optional supported item model/components, display context, pack/fallback. Text is optional and separate from pet geometry.
-- Block states must be resolved by the target runtime, including properties, not arbitrary NBT or unrestricted commands.
-- Render properties: shadows, brightness (optional), glow, view range, billboard policy (normally FIXED for geometry), and bounds. Provide safe defaults.
-- Relative offsets, configurable origins, rotations, positive bounded scale; prefer per-bone rigid transform and leaf-part nonuniform scale.
-- Named sockets for attachments/particles/held items; variants for material/color/visibility.
-- LOD masks and optionally authored alternative geometry; never randomly remove required silhouette parts.
-- Animation format supports channels per bone/path, keyframe time, interpolation, loop flags, events and blend metadata.
-- Namespaced ID references are resolved against an asset registry; missing references fail with actionable messages.
-- Model compiler topologically sorts bones, resolves references, builds compact indices/curves, precomputes bind matrices and static parts, and produces immutable templates.
-- Conservative bounds must include animated movement, not just bind pose. Derive or validate sampled clip bounds plus procedural margins.
+### 3.3 Example draft skeleton + geometry
+```json
+{
+  "bones": [
+    {"id": "root", "parent": null, "translation": [0,0,0], "rotation": [0,0,0,1], "scale": [1,1,1]},
+    {"id": "body", "parent": "root", "translation": [0,0.42,0], "rotation": [0,0,0,1]},
+    {"id": "head", "parent": "body", "translation": [0,0.15,0.42]},
+    {"id": "tail_01", "parent": "body", "translation": [0,0.05,-0.39]},
+    {"id": "tail_02", "parent": "tail_01", "translation": [0,0,-0.25]}
+  ]
+}
+```
+```json
+{
+  "parts": [
+    {
+      "id": "body_fur", "bone": "body", "type": "block",
+      "blockState": "minecraft:orange_wool",
+      "translation": [0,0,0], "rotation": [0,0,0,1],
+      "scale": [0.40,0.34,0.72], "origin": "center", "lodGroup": "base"
+    },
+    {
+      "id": "eye_left", "bone": "head", "type": "block",
+      "blockState": "minecraft:black_concrete",
+      "translation": [-0.13,0.09,0.18], "scale": [0.045,0.05,0.025],
+      "origin": "center", "lodGroup": "detail"
+    }
+  ],
+  "sockets": [{"id": "head_top", "bone": "head", "translation": [0,0.24,0]}],
+  "bounds": {"min": [-0.4,0,-1.0], "max": [0.4,1.1,0.8]}
+}
+```
 
-### 3.2 Validation and security
-- Reject cycles, missing parents, invalid material/state, NaN/Infinity, zero-length quaternion, negative/zero scale unless deliberately supported, out-of-range numbers, unknown version, duplicate IDs and malformed/unsorted keyframes.
-- Validate extension types and unknown fields explicitly. Reject paths escaping model directory and oversized files, excessively deep nesting or unreasonable part/bone/clip/keyframe counts before compilation.
-- Configurable budgets (initial guardrails, not hardware claims): 128 bones and 256 parts per model by default, with explicit administrator override; tighter limits chosen by benchmarks.
-- Reject arbitrary shell commands, remote URLs, scripts and unrestricted Minecraft commands in imported assets. Events dispatch registered typed handlers only.
-- Parse/compile off the server thread using immutable data; material/platform-specific validation or resolution runs on the correct scheduler.
-- Hot reload is transactional: compile new assets separately, swap only on success; keep old live version on failure. Define whether existing instances retain revision or migrate safely. No partial destructive reload.
+These are illustrative partial draft data; final implementation delivers complete valid archives and schema-generated fixtures, not these fragments alone.
+- All part types: block state registry ID/properties; item material, item model/component/context and pack fallback; optional text payload and safe presentation formatting. No arbitrary NBT/command execution.
+- Bone tree, parent-space joint offset, bind quaternion and positive scale; per-part offset/origin/rotation/scale and bounds.
+- Brightness, glow, shadows, render properties, attachment sockets, material variants, visibility and authored model variants.
+- LOD file supports independent compatible simplified geometry attached to the same bones, groups/masks and optional update policy hints. Preserve primary silhouette; server config limits override asset hints.
+- Reuse deterministic named references, validate unknown materials/capabilities against target version. Studio imports unsupported asset components with clear errors or explicit lossy conversion.
 
-**Acceptance:** valid fixtures compile deterministically; malformed fixtures fail with field path and explanation; exporter/importer round-trip passes; no world/entity API required to evaluate pure asset data.
+### 3.4 Bounded safe archive I/O
+- Prefer in-memory bounded stream reading; never extract archive entry paths to arbitrary disk. Reject absolute paths, traversal, symlinks, duplicate normalized paths, case collisions, nested archives, unsupported entries, malformed ZIP, encrypted archives, resource bombs, invalid UTF-8, excessive JSON nesting, duplicate JSON keys and oversized image dimensions.
+- Configurable initial limits: 16 MiB compressed archive, 64 MiB total decompressed bytes, 4 MiB max JSON entry, 256 entries, 128 bones, 256 parts per LOD, bounded clips/keys/events. These are safety guardrails not demonstrated server capacities. Account actual bytes while streaming, not just untrusted ZIP metadata. Reject compression anomalies with measured policy; bound total registry/cache size and concurrent compilation.
+- Reject invalid/cyclic bone tree, nonfinite numbers, zero quaternions, invalid values, missing refs, illegal block/material state, unsupported target, unsafe text/URLs/commands. Typed events only through registered handlers.
+- Use atomic Studio export to temp file then rename; plugin file scan ignores temporary/incomplete files and symlinks/nested paths unless explicitly supported.
+- Stable CLI output: structured errors with archive filename, entry, JSON path and code. One bad asset never crashes plugin.
+- Source revision/manifest does not itself establish trust. Do not load arbitrary executable code.
+
+### 3.5 Compiler + cache
+- Scan plugins/LeDatHPet/model/*.ldpet at startup/reload. No live reparse per pet or tick, no file operations in hot render loop.
+- Parse/validate pure data asynchronously with bounded executor; perform version/platform registry access on correct execution context.
+- Topologically sort hierarchy, resolve strings to indices, normalize quaternions, precompute bind transforms, compile clip curves, part descriptors, LOD sets, material mappings and conservative animation bounds.
+- CompiledModel immutable shared across all instances of same id/revision. Pose state, logical position, animation state and viewer caches are independent; do not allocate full model JSON per player.
+- Optional on-disk compiled cache keyed by canonical content hash, format version, compiler ABI, Minecraft/protocol registry version, renderer capability and relevant config. Cache data untrusted, bounded, strictly validated; never Java object serialization of imported data. Delete/rebuild corrupt or stale cache automatically. Cache is derived data; .ldpet remains portable.
+- Publish new model registry transactionally: validate candidate, then atomic reference replacement. Existing instances keep old revision until safe migration or respawn at current root/clip/state. Old handles removed first or via controlled swap; never duplicate viewer scene. Failed update keeps old asset working.
+- File watcher optional, off by default: debounce, verify stable bytes and transaction; manual /ldpet model reload remains authoritative.
+- Version migration: support at least previous supported format when feasible with explicit migration fixtures; reject unknown required capabilities/newer incompatible archives. Studio offers migration preview and saves a new revision/backup, never silently rewrites originals.
+
+**Gate:** same archive round-trips through Studio and CLI, validates via canonical compiler, loads from real plugin directory, compiles once per revision, rejects malformed archives, and preserves old working revision on bad reload.
 
 ## 4. Geometry, coordinate system and transform math (P0 critical)
 
@@ -213,14 +263,14 @@ Here jointOffset is the child's pivot measured relative to its parent's rest coo
 - Keep world translation as double precision where needed; use local float matrices for display metadata. Avoid feeding huge world coordinates into a float local transform.
 - Keep root position/orientation coherent: either bake root yaw into local model pose or apply entity yaw; never apply both accidentally.
 - Handle parent nonuniform scale + child rotation carefully: may create shear. Prefer uniform bone scale and leaf nonuniform scale; if using full affine transforms, validate the actual Minecraft representation/decomposition and test it. Do not claim arbitrary affine support from a naïve TRS conversion.
-- Conversion to Bukkit Transformation or full transformation matrix is renderer-specific. Verify order, basis, left/right rotations, decomposition stability and matrix equivalence.
+- Convert pure matrices into the exact Display metadata wire representation through the version-specific packet codec (translation, scale, left/right rotation, if required). Do not construct/spawn actual Bukkit Display objects. Verify order, basis, decomposition stability and matrix equivalence against actual client.
 - Re-anchor runtime displays on root movement rather than encoding large travel as metadata translation. Prevent double movement or one-tick root/pose mismatch.
 - Use explicit AABB for logical model bounds; configure Minecraft's render/culling properties so parts do not disappear unexpectedly.
 - No collision assumptions: displays are visual; logical collision/hit tests handled separately.
 
 **Golden tests:** translation, rotation X/Y/Z, 90-degree root yaw, parent-child composition, non-zero pivot, center of BlockDisplay, fixed ItemDisplay context, mirrored geometry, large world coordinates, quaternion sign, and repeated looping with no cumulative drift. Compare preview projected reference points versus actual Minecraft screenshots at known camera locations.
 
-## 5. Skeleton, animation and procedural movement
+## 5. Skeleton, animation and procedural movement (runtime + Studio)
 
 ### 5.1 Rigging
 - Arbitrary acyclic parent/child tree with cached parent indices and topological evaluation.
@@ -233,8 +283,8 @@ Here jointOffset is the child's pivot measured relative to its parent's rest coo
 ### 5.2 Animation format (draft)
 ```json
 {
-  "schemaVersion": 1,
-  "id": "is7mc:emberfox_idle",
+  "clipFormatVersion": 1,
+  "id": "idle",
   "durationSeconds": 2.4,
   "loop": true,
   "tracks": [
@@ -279,7 +329,7 @@ Specify whether keyframes are absolute local pose values or deltas from bind pos
 - Procedural inputs deterministic per instance; avoid allocations and unbounded work every tick.
 
 ### 5.5 Client interpolation
-- Real Display APIs provide client-side interpolation of transformation and position. Validate correct setInterpolationDuration, setInterpolationDelay and setTeleportDuration semantics for target server/version; inspect actual game behavior rather than guessing delay resets.
+- Java Display clients support interpolation of transformation and position. Encode the correct protocol metadata for interpolation duration, start/delay and teleport duration for the target version. Verify wire types, valid ranges, application timing and reset semantics in actual clients; do not assume Bukkit setters are available on virtual entities.
 - Send target poses/metadata consistently at chosen sample rate (e.g. every 2 ticks near; adjust by measured quality). Set interpolation window to update cadence when appropriate. Do not restart interpolations so often that the pose never catches up.
 - Initial spawn: establish correct starting pose and tracking metadata before motion; no flash at origin or default cube.
 - Interpolate translation/rotation correctly; break long spins into intermediate angles so shortest-path interpolation does not reverse a full rotation.
@@ -289,364 +339,499 @@ Specify whether keyframes are absolute local pose values or deltas from bind pos
 
 **Acceptance:** in real game, idle loops without jumps, turning head carries eye/ear parts, walk/idle transitions do not snap, body/tail rotate around correct joints, foot contact is plausible after IK, no visible root/part desynchronization on follow/teleport.
 
-## 6. Rendering backend and entity lifecycle
+## 6. Pure packet rendering, viewer state and lifecycle (P0)
 
-### 6.1 Common renderer contract
-Public signatures below are design intent; adapt implementation to avoid unsafe cross-thread world access:
+### 6.1 Hard architecture boundary
+- No world entity created for visual geometry. Do not implement Bukkit renderer as fallback, not even debug bones. A packet-displayed bone may have zero visual parts. Use packet particles/virtual debug geometry when authorized; no real temporary Display entities.
+- Paper/Purpur plugin obtains owner/anchor/world state via correct APIs. Gameplay is logical; external real mob anchors optional. Text, particles, status, interaction are optional presentation channels through supported packets or documented platform messaging; no hidden real entity required for cosmetic pet.
+- PacketEvents is a runtime requirement, not soft-dependent optional renderer. Detect API/protocol capability at enable; fail closed with clear admin diagnostics if incompatible. Do not patch actual server protocol handlers with undocumented reflection.
+- Validate target native Java 1.21.11 before supporting ViaVersion-translated versions. Protocol metadata indices, serializer types, registry IDs, spawn packet types and interpolation fields live in versioned codec modules, never model data or domain code.
+- Resolve material, item components, block states and metadata types through correct protocol registry/context. Cannot blindly use Material ordinals, server-only raw IDs or invented wrappers.
+- Use supported PacketEvents transport/codec; verify where in Via pipeline packets are injected/transformed. Never assume server protocol and client protocol are identical; unsupported client capabilities disable/degrade model visibility without disconnecting clients.
 
-```java
-interface ModelRenderer {
-    RenderHandle spawn(RenderContext context, CompiledModel model, PoseSnapshot initial);
-    void update(RenderHandle handle, RenderFrame frame);
-    void setVisible(RenderHandle handle, ViewerId viewer, boolean visible);
-    void destroy(RenderHandle handle);
-}
+### 6.2 Runtime structures
+- ModelHandle: logical UUID, model revision, world/root anchor, unique generation, globally shared animation state, state flags.
+- ViewerSession: connection identity/token, world/dimension epoch, protocol capability, tracking/chunk state, budget, per-viewer queue.
+- ViewerModelState: model UUID + revision + generation + LOD, map partIndex to WireEntity, baseline/dirty snapshot, visible state (ABSENT, SPAWNING, ACTIVE, REMOVING), last update timestamp, pending commands.
+- WireEntity: virtual numeric ID, unique spawn UUID where needed, part type, owner session, last transmitted metadata and world state, allocation generation.
+- Only renderer owns wire IDs; do not persist them into model, database, pet state or cross-server transfers.
+- Use immutable or safely owned PoseFrame and RenderCommand snapshots. Copy/reuse carefully; never let mutable pose buffers change while network queue consumes them.
+- Pure core calculates model-space bone pose once per instance and sample time. Viewer contexts only select parts/LOD and convert/delta network state.
+
+### 6.3 Entity ID allocation and collision prevention
+Mandatory proof-of-correctness task before broad renderer rollout:
+- Research target PacketEvents/Paper/other active plugin ecosystem for a supported allocator or demonstrably noncolliding virtual ID strategy. Do NOT casually choose negative IDs, massive values, offsets from a global counter, or UUID hashes without testing client/protocol acceptance and conflicts.
+- Scope IDs to client session where valid; identify real server-spawned IDs and other cooperating virtual entity IDs. Prefer a shared allocator/registry and authoritative reservation. If supported allocator requires platform integration, isolate it and document lifecycle; no real Display spawn to obtain ID.
+- Validate interaction with other packet plugins, ViaVersion, real entity spawns, reconnect and ID reuse.
+- If collision detected, retire/destroy old owned handle in safe ordered manner, remap/resend full baseline; never send destroy to unrelated real/virtual entity. Define recovery protocol and disable path when ownership ambiguous. Do not assume observing all other plugins guarantees global uniqueness.
+- Exhaustion/failure must degrade safely (hide new cosmetic model, log bounded diagnostic); never evict real entity or send duplicate spawn.
+- Prove ID uniqueness for all active engine handles per viewer with automated tests and real coexistence tests. Reserve/release IDs only after ordered lifecycle; protect against delayed stale updates with generations.
+
+### 6.4 Packet sequence
+Use version-specific tested wrappers/metadata definitions, with no guessed hardcoded numeric indices.
+
+Spawn:
+1. Confirm current viewer connection/world epoch, chunk readiness and budget.
+2. Allocate owned IDs and initialize full current pose, model type/material, render properties and transform snapshot.
+3. Send spawn in correct order, complete baseline metadata and required initial positioning. Ensure first visible pose is not default block/origin flash.
+4. Mark ACTIVE only when send path has accepted ordered baseline; network enqueue success is not proof client has rendered.
+5. Later updates only apply to current generation.
+
+Update:
+- Compute logical pose and root precisely; select LOD and stable part set.
+- Compare per-viewer last-sent snapshot using meaningful translation/rotation/scale epsilons. Do not omit a necessary interpolation restart or property reset merely because matrix was equal.
+- Send minimal changed metadata and motion updates with interpolation durations that match cadence. Avoid mixing entity yaw and baked world yaw.
+- Coalesce outgoing updates when intermediate states are obsolete; never coalesce away required lifecycle, initial metadata or discontinuity snaps. New viewer receives full fresh baseline, not historical deltas.
+- Group safe packets/bundles only where documented and tested; one aggregated network write is not necessarily one Minecraft protocol packet.
+- Distinguish position/teleport updates from transformation metadata; record both packet counts/bytes and changed part counts. Prefer nearby local anchoring to avoid huge floats; re-anchor on movement with correct continuity.
+- Camera/player frustum is optional approximation; avoid aggressively dropping pets when camera turns. Distance/world/chunk tracking are primary.
+
+Remove:
+- Transition to removing, invalidate queued deltas by generation, send destroy for owned IDs only, clear viewer state/queues and release reservation safely.
+- No sends to stale disconnected sessions or prior dimensions. On respawn, world switch, chunk transition, replacement connection or plugin disable, reset session state with correct ordering and full new baseline when visible.
+
+### 6.5 LOD changes and reliability
+- Per-viewer LOD is first-class, not a mutable global model. Reuse retained parts with stable compatible ids; remove only changed parts, spawn new shapes with matching current pose. Phase/animation remains shared and continuous.
+- Hysteresis, cooldown and minimum lifetime reduce repeated spawns when crossing borders. Budget downgrade may prioritize removing cosmetic detail. Queue lifecycle and removals ahead of cosmetic updates.
+- Handle invalid owner, anchor teleport, owner death/quit, changed permissions, viewers joining late, loading/unloading chunks, world changes, reload with different part counts and plugin shutdown.
+- Maintain capability gate for client protocol and pack acceptance. Vanilla fallback uses virtual displays only. If enhanced data unavailable, choose declared vanilla geometry or hide with clear diagnostics.
+- Interaction optional: receive supported virtual interaction packets via listener, map connection-local ID to logical model, validate ownership, permissions, distance, world, line of sight/rate, and packet generation. Ignore stale or spoofed IDs; no fake mob collision or trusted client-position claims. Prefer existing pet gameplay/UI invocation for interactions until verified.
+- Do not intercept unrelated entity movement/metadata or disrupt other plugins. If a listener must observe tracking packets, keep minimal bounded logic.
+
+### 6.6 Concurrency and scheduling
+- Paper/Purpur: get world, player, owner and block samples on correct server thread. Folia: implement scheduler adapter using region/entity/player/global tasks; cross-region copies via immutable snapshots and generation tokens. Never declare Folia support just because a scheduler wrapper compiles.
+- Use bounded pure-math/canonical compile workers only if profiling justifies. Main/region thread captures input, workers evaluate pose without Bukkit world calls, network dispatcher owns immutable output. Reject stale generation/time on return.
+- Packet sends follow documented PacketEvents thread-safety and connection ordering; do not invent arbitrary off-thread sends. Per-session order must be deterministic across all lifecycle paths. Avoid global coarse lock or unlimited executor queues.
+- Per-model state uses stable logical clock; no repeating task per display part, no per-viewer full skeleton recomputation for identical pose/time, no shared mutable matrices across worker threads.
+- On overload degrade cosmetic update cadence, LOD or density, not required cleanup. Stop schedulers, unregister listeners and destroy owned handles on disable.
+- Tests: zero actual pet visual entities in server world, ID collision/reuse, order, late viewer, world switch, teleport, chunk readiness, repeated reload, same-name registry conflicts, rapid visibility changes, plugin compatibility, disconnect mid-spawn, generation invalidation and graceful disable. Record real client video plus packet traces/counters.
+
+**Gate:** real client successfully views virtual block/item geometry, transformations and animation; server world entity inspection confirms zero real render entities; two independent viewers receive different LODs; all owned handles clear, no ghost models after real lifecycle tests. Do not gate core on a real-entity fallback.
+
+## 7. Performance, scaling and capacity engineering (P0/P1)
+
+### 7.1 Cost model — do not confuse entities, packets and FPS
+Logical model count, parts per LOD, viewer relationships and sample frequency are separate. Approximate:
+```text
+pose work              ≈ active model instances × bones × pose samples/s
+visible wire handles   = Σ over viewer-model relationships(parts in selected LOD)
+changed-part updates/s = Σ(parts × updates/s × dirty fraction) across relationships
+network bandwidth      ≈ measured serialized bytes/s after actual transport
 ```
+Examples, **hypothetical not benchmarks**:
+- 100 owners with one 120-part pet, average 6 viewers/pet, 10 Hz full updates: 72,000 visible wire handles and 720,000 changed-part updates/s if all parts change. This is not a packet count guarantee; each part may have multiple protocol updates.
+- One near viewer (120 parts × 10 Hz), two medium (40 × 5 Hz), three distant (12 × 2 Hz) per pet: 100 × (1200+400+72) = 167,200 potential updates/s (~76.8% lower). Visible handles: 100 × (120+80+36) = 23,600. Actual traffic depends on dirty state, lifecycle, codecs and grouping.
+- Dense lobby of 100 players all seeing 100 pets at full detail is ~1.2 million wire handles and ~12 million potential updates/s at 10 Hz. All-to-all visibility is NOT acceptable by default; enforce per-viewer/global budgets and priorities, no unlimited stress behavior.
+- Virtual entities eliminate real world-display tracking/ticking/persistence costs, not packet serialization, animation computation, bandwidth, GPU/CPU draw calls or client memory.
+- Texture/mesh baking via optional enhanced models can reduce parts if each rigid bone needs one complex item rather than tens of cuboids. Animated parts across different bone transforms cannot be blindly merged.
 
-A backend owns its specific handle, IDs and cleanup. Paths must be idempotent and thread/region-safe. RenderFrame is immutable or explicitly owned by the executing thread with no mutable references retained across async boundaries. Audience effects and geometry are separate from authoritative model state.
+### 7.2 Shared memory and animation optimizations
+- Cache compiled model templates by asset id/revision/content hash; e.g., 100 pets of same type share data, not pose buffers. Per-instance state is compact indexed arrays/primitive buffers.
+- Compile material/state resolution, clip curves, part masks and hierarchy once. Tiny hot-loop data; no JSON/ZIP/disk/regex/string lookup/material reparse, no unbounded maps or object churn.
+- Skip static bones/parts; dirty propagation, root-relative transforms, cached bind pose. If root moves, send appropriate position/transform updates; do not assume moving root automatically moves independent client entities.
+- Cache pose samples only for identical clip/time bucket/parameters/rig and LOD-independent data; share stateless looping idle where safe. Do not reuse IK/head-look or unique spring state across different owners.
+- Budgeted sampling per active model; lazily evaluate invisible models, preserve logical animation phase. Idle animation can update at validated lower cadence; fast action uses higher rate only when visible.
+- Stable adaptive epsilon and quantization for metadata. Reject visible stutter from overaggressive thresholds; test camera close-up and motion. Never interpolate action teleports across world boundaries.
+- Profile before pooling/parallelizing; avoid unsafe caches and unconditional object churn.
 
-### 6.2 Bukkit renderer (must be the first complete backend)
-- Spawn actual BlockDisplay, ItemDisplay and optional TextDisplay via Paper/Bukkit API. Set block/item/text, initial transformation, brightness, view range, shadows and display properties with safe defaults.
-- Persist engine models as data if requested, not by relying on saved transient render parts. Prefer nonpersistent render entities and tag ownership/model UUID via PDC when applicable. Cleanup tagged orphan displays safely; never delete unrelated display entities.
-- Disable real entity ticking/behaviors where appropriate for chosen entity classes; no incorrect blanket assumptions about all Display API capabilities.
-- Spawn/despawn with world/chunk lifecycle and player/anchor events. Never force-load thousands of chunks just to show cosmetic pets.
-- Audience visibility on Bukkit backend is constrained by platform tracking/show/hide support. Do not mutate a shared geometry set independently for two viewers. Use shared LOD or verified alternative strategy; true per-viewer geometry is a packet-backend feature.
-- Correctly handle plugin restart/reload, owner offline, anchor invalid, world unload, death, quit, teleport, chunk unload, remove, model reload.
-- Provide debug render mode: show bounds/pivots/joint axes with clearly tagged temporary entities or particles, remove all after debug ends.
+### 7.3 Per-viewer visibility and LOD
+Provisional candidate defaults, adjustable by model and admin, not promised:
+| LOD | Distance | Example parts | Pose/metadata target |
+|---|---:|---:|---:|
+| L0 | 0–8 blocks | 120 | 10–20 Hz where needed |
+| L1 | 8–16 | 60 | 5–10 Hz |
+| L2 | 16–32 | 20 | 2–5 Hz |
+| L3 | 32–48 | 8 | static/2 Hz |
+| Hidden | beyond range | 0 | no updates |
 
-### 6.3 Packet renderer (optional, only after parity)
-- PacketEvents library with explicit compatible version. Protocol layer isolated behind interface; never hardcode variant entity metadata indices without reviewed version mapping.
-- Virtual entity ID allocation must avoid collision with real entities/other plugins; use documented allocation mechanism or verified safe strategy, track per connection and release after destroy.
-- Send spawn, baseline full metadata, movement/teleport, delta metadata, hide/destroy. Handle tracking, join, respawn, world change, reconnect, permission changes and packet order.
-- Per-viewer scene state/cache; metadata coalescing, dirty thresholds, remove stale updates after despawn.
-- Packet backend entities are cosmetic; if used for interaction, validate actions against server-authoritative target, distance and world. Never trust client entity ID alone.
-- Verify behavior with ViaVersion/ViaBackwards only if intentionally supported; handle native 1.21.11 first. Test with Velocity forwarding in a staging network.
-- Support a feature flag and fallback to Bukkit renderer. Do not mix overlapping real and virtual model instances for the same audience.
-- No reflection/NMS in core. If protocol API cannot represent required metadata reliably, mark blocked and keep Bukkit path instead of unstable hacks.
+- Grid/chunk spatial index for candidate relationships; avoid players × models every tick. Track/refresh on movement threshold/world/owner events and bounded periodic reconciliation.
+- Prioritize owner pet, relevant boss/gameplay models, distance, then decorations; stable sorting/tie-break. Optional visibility per owner/group/world for lobby/game modes.
+- Per viewer caps: visible virtual handles, visible pets, bytes/s estimate/observed, queue depth, update rate. Global caps: total active instances, total relationships, shared pose time, total network work/s, compiler concurrency/cache. Enforce hard upper bounds before allocating.
+- Do not immediately restore high LOD after one healthy tick; EWMA/rolling MSPT/queue-pressure hysteresis and cooldown. Set adaptive quality based on measured server+network budgets, not MSPT alone. Preserve near owner quality where possible.
+- During overload remove/degrade far decorations, coalesce stale deltas and reduce sampling; never skip destroy or baseline. No unauthorized forced chunk loading for cosmetic pets.
+- Studio shows LOD silhouette side-by-side with part counts and per-distance estimates. Compiler accepts explicit alternate geometry and can suggest/model-aware simplification. No random part removal. Automatic merge must preserve geometry/material/pivot/clip appearance; show before/after and allow undo.
 
-### 6.4 Scheduling and platform compatibility
-- Paper/Purpur: region/world/entity reads and mutations on the appropriate server thread.
-- Folia: explicit scheduler adapter for location, entity, player, global and async work. A model may span regions; coordinate per-handle ownership, migrate with entity scheduler and avoid touching unrelated regions. Design around immutable snapshots and commands; perform actual Folia test before declaring support or marking plugin metadata folia-supported.
-- Parser, compiler, pure pose math may run on workers only under clear ownership and bounded queue; never call unsafe Bukkit APIs from workers.
-- Use cancellation tokens/generation IDs to discard stale work after despawn. Queue limits and backpressure.
-- Graceful disable cancels work, closes integrations and removes all owned resources with correct scheduler.
+### 7.4 Performance/efficiency benchmark matrix
+Use real comparable baseline on named staging hardware (for example IS7MC staging node, not production). Record CPU/JDK/server/build, memory, client hardware/settings, plugins, world, view/simulation distance, network, warmup and sample duration. Repeat identical workloads and report actual p50/p95/p99. Test stationary, walking, flight and frequent LOD changes. Bot clients isolate protocol stress but do not certify real graphics FPS.
 
-## 7. Performance, LOD and observability
-
-Objective: low overhead and stable user experience for many detailed pets. All numeric values below are initial configurable test workloads and engineering targets, NOT measured results or guaranteed limits.
-
-### 7.1 Visibility architecture
-- Spatial index or chunk/grid buckets for candidate visibility; avoid all-pairs models × players scans every tick.
-- Near/far thresholds, view/frustum options where server knows sufficient camera data, world separation, owner-only/staff visibility, spectator rules. Avoid overly aggressive server frustum inference that makes models pop when camera rotates.
-- LOD with hysteresis and cooldown to prevent repeated spawn/despawn at thresholds. Example: near 0–12 blocks (full), mid 12–24 (authored simplified), far 24–40 (silhouette), beyond configured max hidden. Calibrate.
-- True independent LOD per viewer in packet renderer. Keep core animation logical time continuous even when no viewers; evaluate pose lazily after idle period when all invisible. Resume full correct state.
-- Material-compatible merge of static adjacent cuboids is allowed only when geometry/pivot/animation and render appearance remain equivalent; do not merge across animated bones. Resource-pack mesh optimization optional.
-- Dynamic pose sampling targets: near 10–20 Hz, mid 5–10 Hz, far 2–5 Hz or static pose, with suitable interpolation. Profile jitter as well as cost; tune per animation. Avoid unnecessary metadata/teleport writes.
-- Global and per-player caps on visible models/parts and update bytes; stable priority (own pet, boss, nearest, decorative). Graceful downgrade with budget metrics, not random hiding.
-
-### 7.2 Runtime efficiency
-- Shared immutable templates, compact indexed arrays, reuse matrices/vectors/pose buffers, no per-tick JSON or material parsing.
-- Batch work per model/region, cache static transform branches and dirty propagation.
-- Reuse safe objects; avoid shared mutable pools across threads; prefer simple measured allocation strategy before complex lock-free structures.
-- Separate simulation cost, pose evaluation cost, packet serialization/queue cost, actual entity cost and client rendering cost.
-- Profile using server tick timings, spark/Java profiler as available, GC, heap, entity counts, update counts and estimated/observed bytes. Record client FPS/frame times on a named device and graphics settings.
-- Configurable degradation under load; never starve required removals or spawn baselines.
-
-### 7.3 Benchmark matrix and targets (provisional)
-| Scenario | Models | Nominal parts/model | Viewers | Required evidence |
+| Case | Active models | Full nominal parts/model | Viewers | Evidence |
 |---|---:|---:|---:|---|
-| B0 baseline | 0 | 0 | 1/10 | baseline MSPT, bytes, client FPS |
-| B1 small | 10 | 60 | 1/10 | idle/walk load |
-| B2 medium | 30 | 120 | 10 | movement, LOD, CPU/GC |
-| B3 crowded | 50 | 120 | 20 | graceful degradation |
-| B4 worst visibility | 100 | 100 | 1/20 | capped resource usage, no OOM |
-| B5 lifecycle | 100 spawn/remove cycles | 60 | 1/10 | no retained handles/entities |
-| B6 soak | realistic configured cap | mixed | representative | 30–60 min trend, cleanup |
+| B0 | 0 | 0 | 1/10/50 | baseline MSPT and packets/client FPS |
+| B1 | 10 | 60 | 1/10 | near quality, animation and overhead |
+| B2 | 50 | 100 | 10/25 | spread-out visibility and movement |
+| B3 | 100 | 120 | 50/100 | dense + dispersed, caps engage |
+| B4 | 300 | 120 | representative/bots | capped stress, no OOM/queue growth |
+| B5 | 500 | 150 | representative/bots | optional bounded extreme only, staged escalation |
+| B6 | 100+ spawn/remove cycles | 60 | multiple | no retained handles/ghosts/tasks |
+| B7 | realistic configured peak | mixed | representative | 30–60+ minute soak, ordinary gameplay |
+| B8 | model migration/reload | varied | multiple | safe swap, invalid archive rollback |
 
-Use equivalent baseline worlds, JVM flags, server version, hardware, view/simulation distance and clients/bots. Benchmark both stationary and movement/transition loads, Bukkit and packet when available. Record warmup, measurement duration and repeated runs; median/p95/p99 or sufficiently detailed distribution. Bots measure protocol load, not real client rendering.
+Stop escalation if staging stability/limits breached. Never run this on live production without explicit approval. Measure engine pose/visibility/codec CPU, GC/heap, active shared templates, instance states, viewer relationships, real-world display count (must remain 0 for pet visuals), wire handles, spawns/destroys/metadata/teleports, actual bytes and network queue, total/incremental MSPT, client FPS/frame time and visual quality. Distinguish raw vs compressed traffic and proxy overhead if measured.
 
-Provisional goal for representative staging workload: target total p95 MSPT under 50 ms *when baseline has sufficient headroom*, and aim for incremental engine p95 ≤ 3 ms on named target hardware; report actual measurement rather than claim success if unmet. Define visible per-client entity/byte/FPS budgets from measurements and record as validated defaults. No unbounded packet queue or steadily increasing heap after stabilization. Do not assert zero allocations or zero lag.
+Initial engineering target subject to validation: total p95 MSPT < 50 ms when baseline has headroom, aim incremental engine p95 <= 3 ms at representative staging load; no unbounded memory, stale queues or orphan virtual IDs. Numbers are goals, not claims. Calibrate default caps from measurements, publish supported capacity with named hardware/conditions, and lower caps if goals fail.
 
-### 7.4 Observability
-- /is7display stats [player|world] exposes instances, loaded assets, bones, render parts, active visible parts, backend, pose evaluation timings, updates/second, LOD counts, skipped updates, budget pressure, errors and queue depth.
-- Debug export JSON with version/config/hardware and sampled metrics, no personal identifiers unless needed and authorized.
-- Logging throttled per error/id; startup capability status. Fail gracefully on incompatible optional adapters.
+### 7.5 Profiling UI and diagnostics
+- Server commands /ldpet stats, /ldpet debug <model>, /ldpet benchmark (staging feature flag, permission/caps) and bounded diagnostic export.
+- Per viewer visible parts/LOD, throttle reasons, model sizes, clip timing, sampled CPU, spawn/destroy count, wire allocation failures, queue depth, pack capability, load/cache hits, errors.
+- Studio performance panel shows actual archive/compiler stats plus clearly labeled estimated viewer cost; not fabricated server metrics. Optional import of real diagnostic JSON from plugin to compare estimates with measured tests, no live network dashboard required.
+- Use spark/JFR or appropriate profiler, staged repeated measurements and named reference device. No false assertion of zero lag/zero allocations.
 
-## 8. Pet / model controller and integrations
+## 8. LeDatHPet gameplay integration and public API
 
-Keep in separate module so engine also powers bosses and decorations.
-- Anchors: static world position, player-relative, entity-follow, logical controller. Model root transform from anchor snapshot.
-- Pet follow with configurable offset, distance/speed, idle/walk/run, smoothing, obstacle-aware movement using existing gameplay controller where possible, teleport catch-up when far. No pet path generation inside renderer.
-- Flying companion behavior, ground height sampling and safe state transitions. Never introduce excessive synchronous pathfinding/raycast every tick.
-- Body orientation independent of head look, stride scaled to actual velocity.
-- Optional Interaction entities or logical hitboxes for clicks/hit tests; bind identity to authoritative model UUID. Armor stands or invisible backing mobs only when gameplay requires them; do not spawn unnecessary physical entities for every bone.
-- Attach engine to MythicMobs entity lifecycle through optional API adapter; emit typed animation/skill events, never make MythicMobs mandatory.
-- Expose registered API services and event hooks; use soft-dependencies/feature flags. No economy dependencies in render core.
+Integrate existing LeDatHPet source, not an independent pet plugin per model. First discover current pet config, persistence, spawn/ownership and existing API. Preserve old pet ids/behavior and migrate config intentionally. If empty repo, implement minimal ownership/controller/demo without designing unnecessary economy systems.
 
-Example API design:
+- Each logical pet: persistent pet id, owner id, optional model id/revision, position/controller, animation state, variant and settings. Do not persist session handles or entity IDs.
+- Controllers: owner-follow, static, attached to existing external mob/player, ground/flying. Use existing authoritative movement/physics where possible; no actual hidden display or backing mob per standalone pet by default.
+- Bounded ground height/raycast sampling, obstacle-aware movement, turn smoothing, velocity-based idle/walk/run, fly/glide and teleport catch-up. Separate root motion intent from visual skeleton pose. A virtual pet has no collision/hitbox; implement logical region/distance checks if required.
+- Gameplay actions send animation intents/events through engine API; action clips can be visual-only. Attack/damage/reward must be server-authoritative and not triggered by a client metadata update.
+- Socket attachment uses logical pose, supports cosmetics, particles and another asset with recursion/count limits. No unpredictable recursive asset nesting.
+- Optional MythicMobs/Nexo/ItemsAdder/CraftEngine integrations through documented capabilities and soft integration modules. No assumption a named integration currently exposes the exact functionality; verify APIs.
+- Existing Velocity network: plugin runs on each applicable backend, never render across proxy server boundaries. Transfer persistent pet id/model preference through established system if requested, not wire IDs or queued packets. Clear viewer session on server transfer/respawn.
+
+Example intended public API (final signatures documented):
 ```java
-ModelInstance pet = engine.spawn(modelId, anchor, SpawnOptions.vanilla());
+ModelInstance pet = engine.spawn(assetId, ownerAnchor, options);
 pet.animation().play("idle");
 pet.animation().transition("walk", Duration.ofMillis(180));
 pet.setParameter("speed", 0.8f);
 pet.attach("head_top", attachmentId);
 pet.destroy();
 ```
-Actual API must define lifecycle, execution context, await/completion behavior and errors for invalid model/clip/socket.
+Define execution context, failure behavior, invalid assets/clips/sockets and idempotent destruction. Native plugin API consumers do not need access to packet internals.
 
-## 9. AI authoring tools and Model SDK (P1 core deliverable)
+## 9. LDPet Studio — integrated required editor (P0 through P1)
 
-This is critical to product differentiation: AI should design actual pets by editing data, seeing rendered results and correcting them, not guessing hundreds of Java transformations.
+### 9.1 Product UX and layout
 
-### 9.1 Local command-line SDK
-- create-model, add-bone, add-part, update-part, add-socket, mirror, group, material-variant, add-clip, add-keyframe, validate, compile, render, record, optimize, export, diff.
-- JSON input/output with stable structured error schema: code, asset, field path, explanation, suggested next step.
-- Atomic edits and dry-run; support patch/batch operations, deterministic seeds for procedural tools, stable IDs and versioned backups.
-- Expose model operations as library functions and optional MCP adapter only after CLI works. Do not require paid API or external LLM to use engine.
-- Tools allowed to edit only model workspace roots; validate filenames and avoid executing arbitrary commands from asset data.
-- Reference model generator with reusable parametric primitives: cuboids, tapered segmented curves, extruded pixel shapes, layered features, bilateral symmetry, articulated tail/wing helpers. All export as legal BlockDisplay/ItemDisplay parts. No raw mesh promise in vanilla mode.
-- Budget report: part/bone count, material diversity, LOD groups, clip stats, suspected intersections and expensive detail features. Automatic optimization must preserve source and show visual comparison.
-- Visual checker: detect missing parts, invalid/extreme transforms, off-origin models, unbounded animation, obvious detached joints and silhouette differences where meaningful. Do not treat these heuristics as proof of aesthetic quality.
+Build **one complete local-first Studio**, not multiple loosely connected standalone sites. It is a real model editor, not a static preview gallery. Use an original visually clear game-tool interface, substantial viewport, compact relevant labels, dark and light theme as practical. No mandatory sign-in, subscription, AI API or public web hosting.
 
-### 9.2 Render-and-review pipeline
-- Deterministic turntable views: front, rear, left, right, top, 3/4, fixed camera distance and lighting.
-- Render from same canonical coordinate math/model/animation schema as runtime; compare known fixtures against actual game.
-- Capture selected timestamps, contact sheet and optional MP4/GIF for clips. Include part count and animation time; avoid expensive screenshots every tick.
-- AI reviews shape, proportions, joints, clipping, material palette, silhouette, foot contact, loop seam and movement from rendered views/videos.
-- Iterate until quality gates pass; test actual Java world for final assets.
-- Keep authoring CLI local/offline by default; no automatic publishing or uploading assets to third parties.
+```text
+┌───────────────────────────────────────────────────────────────────────────┐
+│ LDPet Studio | New Open Save Export .ldpet | Undo Redo | Validate Preview │
+├────────────────┬───────────────────────────────────┬──────────────────────┤
+│ Model tree     │ 3D viewport (orbit, front, top)   │ Inspector            │
+│ root           │                                   │ Transform / pivot    │
+│  body          │ Selected geometry, bone gizmos    │ Material / state     │
+│   head         │ Grid, safe bounds, animation pose │ Bone / constraints  │
+│   left_leg     │                                   │ LOD / properties     │
+│   tail_01      │                                   │ Pack fallback        │
+├────────────────┴───────────────────────────────────┴──────────────────────┤
+│ Animation Timeline | tracks | keys | transport | blend/playback controls  │
+├───────────────────────────────────────────────────────────────────────────┤
+│ Validation / part count / LOD cost estimate / asset id and format         │
+└───────────────────────────────────────────────────────────────────────────┘
+```
 
-### 9.3 Suggested AI workflow
-1. Define creature, size, palette, silhouette, anatomical joints, required animation, and part budget.
-2. Create parent hierarchy and coarse body before decorative parts.
-3. Render six views and compare proportions/symmetry.
-4. Add purposeful detail (eyes, muzzle, horns, feather layers, tails, claws); avoid detail noise or visually detached parts.
-5. Create idle/walk/fly/attack clips as appropriate, with clear loop seams.
-6. Record and inspect motion, correct pivots/constraints/foot sliding.
-7. Author simplified LODs; compare silhouette.
-8. Validate/compile, then test inside actual vanilla Minecraft.
-9. Save source asset, screenshots/video, part counts and test evidence.
+### 9.2 First Studio vertical slice (do not postpone)
+Minimum real UI: New/Open .ldpet; inspect and edit bone tree; add/edit BlockDisplay and ItemDisplay; select, translate, rotate, scale, pivot; preview with exact documented coordinate conventions; add basic animation clip/keyframes, playback; validate; export .ldpet. Demo from exported archive in real Minecraft. A useful thin Studio evolves with runtime in same milestone, not after all protocol work.
 
-Generate original sample assets, not copies of Marketplace/server models.
+### 9.3 Model authoring tools
+- Viewport orbit/pan/zoom and free/orthographic front/back/left/right/top views; grid, snap increments, transform gizmo local/global modes; vertex/pivot helpers for cuboids; selection box and isolate.
+- Hierarchy tree with bone/part distinction, search, expand, clone, delete, reparent with preserve world transform, visibility, grouping, multi-select; stable ids and reference-safe rename.
+- Material palette from legal target Minecraft blocks/items and state selector. Represent supported block/item model rotations/origins/contexts correctly. Locally supplied authorized asset resource packs where available; no redistribution of unlicensed packs or third-party models. Label approximated geometry/textures explicitly; actual Minecraft parity validated with fixtures.
+- Inspector exposes local/world transform, rotation/quaternion conversion, pivot, bounds, part type, block/item state, brightness, glow, shadow, sockets, lod group, variant.
+- Symmetry/mirror, duplicate with offsets, array/chain generators, parametric cuboid/tapered tail, feather, horn and limb helpers. Proper mirrored orientations and asymmetric states; never use accidental negative scale.
+- Undo/redo transaction stack, autosave/recovery workspace, unsaved changes, import/export, history snapshots and version preview. Backups are source archive revisions; preserve .ldpet data and unknown supported extension fields on round-trip.
+- Model statistics, thumbnail/camera, variants, LOD editor and side-by-side comparisons. Estimate parts/viewer and update costs using configured factors, mark estimates clearly.
+- Optional Blockbench import after canonical contract stable: report unsupported polys, mesh deformation, texture requirements, rotations/materials and animation losses. Do not claim arbitrary .bbmodel can be faithfully converted to vanilla displays. Import is another pipeline input, not required to design .ldpet.
 
-## 10. Visual editor — Three.js (P1)
+### 9.4 Animation/rigging workspace
+- Bone/part animation tracks with translation/rotation/scale, clips/timeline/playback scrub, keyframe add/remove/move/copy, frame/time display, interpolation/easing curves, loop and looping seam preview.
+- Normal/slow playback, play selected ranges, inspect rest pose versus animated pose, ghost/onion previews and compare poses. Keys apply same local/absolute/additive conventions as Java runtime.
+- Blend test UI (e.g. idle → walk), masks/layers, animation event markers; procedural node editor for typed bounded look-at, breathing, tail wave, springs, wing motion, IK targets and joint limits. Display unsupported node state rather than silently approximating.
+- Show bone axes, pivot, constraints, IK contact position and bounds; optional timeline event effects preview without executing server gameplay commands.
+- Fixtures test Java and TS matrix/time equivalence in representative complex hierarchical rotations, centered/corner geometry, mirrored bones, root yaw, loops, LOD; capture six-view comparisons and real-game reference.
+- Real Minecraft interpolation differs from Three.js per-frame rendering. Studio has "packet sampling preview" mode with chosen update cadence, client interpolation approximation, packet/change-count estimate and latency simulation for design review; explicitly not a protocol emulator or proof of actual client behavior.
 
-Build a local-first web editor or desktop-local development app, with no public site required. Editor is not an authoritative Minecraft server controller.
+### 9.5 AI asset workflow integrated into Studio
+- Studio includes an SDK/CLI-driven asset generation workspace: open an AI-authored .ldpet, import operation document, apply validated changes with undo/redo and see modified viewport in same editor.
+- Expose headless API for automation and a local tool adapter (optional MCP wrapper only after core CLI works). AI never needs to click thousands of UI elements.
+- Tool commands update project state through stable asset operations with deterministic IDs and atomic commit; support structured diff, dry-run and rollback. Make operations composable and safe. Server plugin does not call LLM APIs.
+- Render tools output actual image files from viewport/headless renderer: multi-view PNG/contact sheet, selected frames and animation MP4/GIF where tooling available. Record camera, rig, clip, timestamp, count and render settings. No fake placeholder image output or mislabeled screenshots.
+- Test operation-to-Studio-to-archive round-trip. AI can iterate render → watch/review → patch → rerender → export.
+- Canonical compiler validation from Studio must return path-specific error messages and prevent exporting a corrupt asset; if local Java bridge unavailable, clearly distinguish provisional validation vs canonical validated output.
+- Studio release fully functional without an AI account. AI integrations optional, no hidden network, no asset exfiltration. Keep any keys outside repo and never in .ldpet.
 
-- Viewport: orbit, pan/zoom, orthographic front/side/top, free camera, grid, axis and snap.
-- Geometry preview: actual Minecraft block/item representation from permitted locally supplied assets or documented approximations. Provide clear indication if texture/block model/context differs from game. Respect asset licenses and do not bundle copyrighted third-party textures without permission.
-- Structure panel: searchable bone/part hierarchy, multi-select, duplicate/delete, reorder/reparent with keep-world-transform option, groups and visibility.
-- Transform inspector: translation, rotation, scale, pivot, material, block state, origin, display type, sockets and render properties. Gizmo supports local/global coordinates.
-- Mirror/symmetry with explicit axis; convert mirrored orientation to valid rotation rather than accidentally negative scale; correct asymmetric block states or mark unsupported.
-- Timeline: clip selector, keyframe add/edit/delete, curve/easing, time scrub, loop, playback speed, bone selection, IK/debug overlays.
-- Undo/redo transaction stack, import/export, model validation before save, autosave/recovery, unsaved changes warning.
-- LOD preview, model stats, background/lighting controls, capture stills and clips.
-- Generate optional summon commands/datapack for simple reproduction; export syntax must match target version, not the primary asset format.
-- Optional import from Blockbench (.bbmodel) via documented subset conversion after canonical format stable. Report unsupported features; custom mesh vertices or deformations are not faithfully convertible to vanilla blocks.
-- Keep UI and SDK operating on the same canonical schema. Test round-trip preserves data and visual state; shared fixture scene tests confirm math parity.
-- If web editor is temporarily delayed, CLI + deterministic Three.js preview is sufficient for initial AI authoring. No UI-only demo.
+### 9.6 Studio operational integration
+- Export directly to chosen file; optional local staging install path is explicit/validated and uses atomic replacement. Show exact archive id/version/hash and validator result. No public endpoint, automatic production deployment or remote arbitrary command execution.
+- Manual testing loop: export .ldpet → copy to staging server's model folder → run /ldpet model reload asset → inspect actual game. Optional explicit local development test harness may automate controlled staging commands if existing environment permits; credentials never embedded or stored in model.
+- Editor diagnostics can import server-produced JSON and video/screenshots for visual/performance review. A filename/version/hash mismatch must be shown.
+- Build tests: rendering snapshots from defined camera, browser end-to-end flows New → edit → undo → keyframe → export → reopen, malformed ZIP import and version migration, TypeScript/Java conformance, UI usability at normal desktop resolutions. A static mock editor is failure.
 
-## 11. Bedrock / Geyser support — separate milestone (P2)
+## 10. Shared AI SDK and canonical CLI
 
-IS7MC supports Java and Bedrock, so keep renderer abstraction from day one, but do not promise native parity.
+Tool names below are intended API, not already implemented methods. Provide stable machine-readable JSON responses, non-zero exit on failure, deterministic ordering and meaningful structured diagnostics. Studio uses these same asset operations and schema, not a separately invented format.
 
-- Detect Floodgate/Geyser viewer via supported interface when available, with platform capability registry.
-- Java viewers use normal Java renderer; Bedrock viewers must not receive unsupported or duplicate models when a verified alternative is active.
-- Bedrock lacks native Java BlockDisplay/ItemDisplay; Geyser custom entity API is/has been experimental. Re-check latest capabilities, version compatibility and licensing before selecting approach.
-- Evaluate (1) supported Geyser extension for item displays, with limitations; (2) custom Bedrock geometry + resource pack + animation controller through supported APIs. Do not assume existing extension handles BlockDisplay or all transformations.
-- Recommended long-term high-fidelity route: compile supported rigid model bones/geometry and clip curves into Bedrock resource-pack assets where legally and technically possible, then map runtime model state/parameters to Bedrock animations. Procedural IK and arbitrary runtime modifications may require approximation/additional mapping; document unsupported cases.
-- Pack version, identifier collisions, distribution/acceptance, fallback after pack refusal, mappings, viewer capability and lifecycle must be explicit.
-- Fallback: safe native vanilla mob or another verified visual substitute. Clearly label degraded quality. Do not use hidden Java displays as a guarantee that Bedrock can see them.
-- Test on actual Bedrock client via staging Geyser/Floodgate; compare model appearance, idle/walk, teleport, join/leave, resource pack acceptance/refusal, device load. Mark untested if no real client available.
+| Operation | Contract |
+|---|---|
+| create_model | new asset project with manifest and root |
+| add_bone / reparent_bone | manipulate rig, preserve/reference-safe transforms |
+| add_part / edit_part | add BlockDisplay/ItemDisplay/TextDisplay descriptor |
+| mirror / group / primitive_chain | parametric geometry aids, reversible |
+| set_pivot / define_socket | correct local joint and attachment |
+| add_clip / set_keyframe / set_layer | typed animation data |
+| generate_lod / edit_lod | compare simplification, preserve original |
+| render_preview / record_animation | documented actual render files, multi-view/clip |
+| inspect / validate / compile | canonical metadata, errors, cost statistics |
+| diff / apply_patch | transactional asset operations, undoable |
+| export_ldpet / import_ldpet | same canonical ZIP archive and version checks |
+| benchmark_report | compare estimated stats with supplied real metrics, no fake data |
 
-## 12. Configuration, commands and operational behavior
+Suggested commands (adapt real syntax and document):
+```text
+ldpet studio
+ldpet init is7mc:dragon --out workspace/dragon
+ldpet patch workspace/dragon --ops changes.json
+ldpet validate workspace/dragon
+ldpet preview workspace/dragon --views six --out evidence/dragon
+ldpet record workspace/dragon --clip fly --out evidence/dragon-fly.mp4
+ldpet export workspace/dragon --out dragon.ldpet
+ldpet validate dragon.ldpet --target 1.21.11
+ldpet inspect dragon.ldpet --json
+```
+CLI preview may use the same TS renderer in headless browser; archive validate/compile uses Java core to ensure parity. Do not expose arbitrary shell execution or unrestricted path access. Every command actual and tested before documenting as supported; no flags which silently do nothing.
 
-Example keys (defaults are provisional and must be validated):
+### Asset-quality workflow
+1. Define original creature silhouette, anatomical proportions, palette, size, leg/wing/tail anatomy and budget.
+2. Build coarse shapes + skeleton first; model parts on correct pivot (no disconnected decoration).
+3. Render six orthographic/3/4 views, inspect and fix body proportions, symmetry, color and silhouette.
+4. Add details purposefully (eyes, muzzle, horns, claws, feather/fur layers) within budgets.
+5. Create appropriate clips, animation blending, procedural motions and state transitions. Inspect normal/slow playback, loop seams, joint overlap, foot contact and clipping.
+6. Author LOD geometry, maintain silhouette, compare part stats; use enhanced packed item geometry if chosen and authorized, with vanilla fallback.
+7. Validate/export .ldpet, run staging client test, record evidence and fix discrepancies. Studio is an authoring tool, in-game renderer is final visual acceptance.
+8. Keep original archive source, version, screenshots/video, bone/part counts and test evidence together.
+
+## 11. Compatibility and maintainability
+
+### 11.1 Compatibility strategy
+| Target | Status required |
+|---|---|
+| Paper/Purpur Java 1.21.11 | mandatory native protocol, real test |
+| Other Java versions | capability gates; version-specific codec fixtures and actual compatibility test before claims |
+| Velocity | plugin per backend, staging transfer/reconnect test |
+| ViaVersion/ViaBackwards | inspect injection/translation path, test each advertised protocol; unsupported clients hidden/degraded |
+| Folia | scheduler adapter; isolated region migration and shutdown tests |
+| Geyser/Floodgate | separate protocol adapter, real Bedrock client proof; no fake parity |
+| MythicMobs / external assets | optional compatibility module, test only supported versions |
+
+Paper APIs remain limited to allowed platform tasks. Protocol version change should require adapter/codec updates, not rewrites of clips/geometry/Studio and canonical .ldpet source. Maintain a matrix of supported server versions, client protocol, PacketEvents, optional Via and Geyser with release, verified status, known differences, evidence and date. Pin dependencies and use deliberate update PRs with regression tests. Do not mark unsupported version merely as "works on all 1.19.4+".
+
+### 11.2 Bedrock capability
+Bedrock has no native equivalent to Java Display Entities. Verify current Geyser custom entity APIs and extensions; do not assume an extension supports full BlockDisplay, ItemDisplay, transformations or animation parity. Design optional compile output for supported rigid bones/geometry/animation controllers + Bedrock resource pack and adapter mapping logical state/params to verified custom entity protocol. Unsupported runtime IK/materials may need approximation; pack accepted/refused/unknown and version/hash must be tracked. If adapter or permission cannot support virtual models, safely hide or show a verified virtual alternative, not spawn real fallback mobs/displays. Test actual Bedrock client on Geyser/Floodgate for join, movement, resource pack acceptance/refusal, reconnection, world switch, appearance and FPS. Keep unimplemented adapter P2 feature-flagged without weakening Java release.
+
+### 11.3 Long-term maintenance
+- Change isolation: core math/format vs protocol codecs vs platform scheduler vs Studio UI vs gameplay. No version checks scattered outside adapter.
+- Public API and archive format use documented semantic/versioned contracts; enforce tests for older assets and migrator. Avoid brittle reflected metadata, hardcoded IDs and player-supplied executable content.
+- Shared conformance fixtures must run in CI for any format/math/animation change. Studio build and server jar release share compatible schema version; display compatibility indicator in Studio and startup.
+- Design transactional update/rollback of asset registry and release bundles; build dependency/license inventory and release hashes; document how to update PacketEvents, rebuild, run regression suite and roll back incompatible JAR/asset.
+- Error diagnostics id/entry/version/adapter without leaking sensitive info; telemetry optional local, no remote analytics by default.
+- Separate feature flags for enhanced pack, Bedrock and experimental nodes. Turning off optional feature cannot cause real renderer fallback.
+- Per-model isolation: invalid file cannot corrupt unrelated loaded model, trigger unsafe work or terminate server. Admin can inspect and disable only the failing asset.
+- Add architecture decision records for codec/allocator choice, coordinate basis/format version, local Studio bridge, LOD scheduling and compatibility decisions.
+
+## 12. Runtime file layout, configuration and administration
+
+```text
+plugins/
+  LeDatHPet/
+    config.yml
+    pets.yml
+    model/
+      dragon.ldpet
+      phoenix.ldpet
+      emberfox.ldpet
+    cache/             # generated, safely rebuildable
+    diagnostics/       # opt-in local exports
+```
+
+Example pet mapping (adapt to existing config):
 ```yaml
+dragon:
+  name: "Thanh Long"
+  model: "is7mc:dragon"   # manifest ID, optional file alias resolved explicitly
+  scale: 1.0
+  movement: FLYING
+  animations:
+    idle: idle
+    moving: fly
+    attack: attack
+```
+
+Example engine policy (provisional, validated configuration):
+```yaml
+models:
+  directory: model
+  extension: ".ldpet"
+  transactional-reload: true
+  file-watcher: false
+  compiled-cache: true
 renderer:
-  backend: bukkit
-  packet-fallback: true
-  max-view-distance: 40
+  backend: packet
+  max-view-distance: 48
   near-update-ticks: 2
   middle-update-ticks: 4
-  far-update-ticks: 8
+  far-update-ticks: 10
   lod-hysteresis-blocks: 3
   max-parts-per-model: 256
   max-bones-per-model: 128
-  # Define per-viewer/global caps after benchmark.
+  # Configure per-viewer/global handle, relationship, byte and update budgets
+  # using validated staging benchmark results.
 bedrock:
   enabled: false
-  fallback: vanilla
+  unsupported-client-policy: hide
+performance:
+  adaptive-quality: true
 metrics:
   enabled: true
   verbose: false
-models:
-  directory: models
-  transactional-reload: true
 ```
+No backend selection which silently creates real Display entities; packet is the only Java renderer. Default budgets must be conservative bounded values before release, documented after tests.
 
-Admin commands (permission checks, tab completion, bounded inputs, clear error text):
-- /is7display list
-- /is7display spawn <model> [position]
-- /is7display remove <instance>
-- /is7display play <instance> <clip>
-- /is7display attach <instance> <socket> <asset>
-- /is7display variant <instance> <variant>
-- /is7display debug <instance> <bones|bounds|off>
-- /is7display validate <model>
-- /is7display reload [model]
-- /is7display stats
-- /is7display cleanup (engine-owned only; dry-run if broad)
-- /is7display demo [fox|eagle|dragon]
-- /is7display benchmark (staging-only, opt-in with caps)
-- Public player commands belong in pet plugin, not admin render API.
+Permissioned commands with bounded inputs/tab-completion/clear status:
+- /ldpet model list
+- /ldpet model inspect <model>
+- /ldpet model validate <model/file>
+- /ldpet model reload [model] (transactional, shows old/new revision and failure)
+- /ldpet spawn <model>
+- /ldpet despawn <pet>
+- /ldpet animation <pet> <clip>
+- /ldpet variant <pet> <variant>
+- /ldpet debug <pet> <bones|bounds|packets|off> (packet only)
+- /ldpet stats [player|world]
+- /ldpet diagnostics export
+- /ldpet cleanup (owned virtual handles only)
+- /ldpet benchmark (explicit staging flag, bounded)
+- /ldpet studio-info (local instructions, compatible format version, no public editor URL requirement)
 
-Never expose unrestricted model file paths, commands or arbitrary entity removal to normal players. No plugin-wide /reload dependency. Define persistence and restart policy; cleanup on disable and partial initialization.
+Normal players cannot invoke unrestricted file paths, asset commands, protocol actions or admin diagnostics. Existing gameplay commands preserved/remapped with explicit compatibility plan. Handle enable/disable/reload cleanly without plugin-wide server reload. No unsafe broad entity deletion.
 
-## 13. Original reference assets and art-quality gates
+## 13. Original sample assets and visual quality
 
-Aim for an intentional, consistent Minecraft style (readable silhouette, coherent colors, meaningful detail, believable joint placement). These are target budgets, not strict requirements if measured performance demands adaptation.
-
-| Asset | Full-detail target | Required rig & clips |
+| Model | Suggested L0 budget | Required demonstration |
 |---|---:|---|
-| Test cube + articulated arm | ≤ 8 parts | parent rotation, pivot, root movement, loop |
-| Ember Fox | 45–85 parts | four legs, jaw, ears, segmented tail; idle/walk/run/sit |
-| Jade Eagle | 60–100 parts | wing segments, head, claws, tail; idle/takeoff/fly/glide/land |
-| Frost Wolf | 50–90 parts | paws, head, jaw, tail; idle/walk/run/attack |
-| Azure Spirit Dragon | 100–180 parts | curved body chain, horns, jaws, fins/tail; idle/fly/attack |
-| Nine-tailed Spirit Fox | 120–220 parts | independent segmented tails, layered animation; idle/walk/special |
+| Calibration cube + articulated arm | <= 8 parts | block/item origin, parent pivot, root yaw, movement |
+| Ember Fox | 45–85 | eyes/ears/jaw/tail and four-leg idle/walk/run/sit |
+| Jade Eagle | 60–100 | segmented wings, tail, takeoff/fly/glide/land |
+| Frost Wolf | 50–90 | four-legged idle/walk/run/attack |
+| Azure Spirit Dragon | 100–180 | body chain, fins/horns/jaw; idle/fly/attack |
+| Nine-tailed Spirit Fox | 120–220 | independently timed nine tails, idle/walk/special |
 
-Implement the test cube/arm and Ember Fox first; do not attempt five complex models before animation and lifecycle correctness. Then Eagle or Dragon to demonstrate distinct locomotion. Finish other models only after asset pipeline works.
+Production quality is not part count alone. Aim for intentionally detailed recognizable silhouettes, consistent palette, eyes and facial detail, proportion, coordinated stride and secondary motion. Author original assets in integrated Studio/SDK. Each asset requires LODs appropriate to silhouette, correct pivots and supported clips, thumbnail and measured part/bone counts. Final release should contain cube/arm, excellent fox and at least one flight/chain creature; remaining asset targets continue through release scope or explicitly marked unfinished. Do not generate many low-quality placeholders.
 
-Acceptance per asset:
-- Six-view images and a 3/4 preview; readable silhouette even at middle/far distance.
-- Actual in-game capture from multiple angles, including moving root and joint close-up.
-- No gaps/detached parts in expected poses, no obviously reversed limbs, no mirrored eyes in wrong positions, no unexpected pivot wobble.
-- Idle, locomotion and relevant action clips inspected at normal and slow speed, loop seam and transition captured.
-- LOD variants retain primary silhouette and key colors with no excessive popping.
-- Report final part count, bone count, clip length, render mode, tested MC version and limitations.
-- If client unavailable, record preview-only evidence and mark real visual acceptance pending.
+Per asset: six-view Studio images, actual Minecraft screenshot/video, close-up pivots, animation slow/normal playback, loop/transition review, different LOD comparison and measured parts. If actual client unavailable, mark visual acceptance blocked. Preserve actual .ldpet source and revision/hash. No proprietary copy.
 
-## 14. Implementation phases and definition of done
+## 14. Implementation phases — integrated vertical slices
 
-Do not begin with a giant editor, packet abstraction or fifty complex features. Each milestone must produce working software with reproducible evidence.
+### Phase 0 — Inspect and foundation
+- [ ] Inspect current LeDatHPet repository and gameplay integration, AGENTS.md and dependencies; reconcile V1 instructions.
+- [ ] Pin verified Java/Paper/PacketEvents and Node/TS toolchain. Set up monorepo, root build/test tasks, CI, local Studio launcher, staging environment with Java client.
+- [ ] Design format spec/security limits, coordinates/fixtures, packet ID allocator/protocol strategy, scheduler and viewer state ADRs.
+- [ ] Record baseline server metrics and existing behavior, not fabricated benchmark.
+**Gate:** reproducible clean build and local Studio shell opens with real editable test scene plumbing; plan status and dependencies recorded. No production changes.
 
-### Phase 0 — Discovery and baseline
-- [ ] Inspect repository/files/AGENTS.md, resolve target runtime and dependencies; record build commands and version matrix.
-- [ ] Create minimum plugin + core/test scaffold, isolated staging server, source control hygiene and CI build.
-- [ ] Document coordinates, schema draft, render ownership and test environment.
-- [ ] Run baseline server and confirm Java client access; note any missing tools.
-**Gate:** build success, plugin enables/disables cleanly, versions recorded, no production changes.
+### Phase 1 — Full vertical slice (packet only + real Studio)
+- [ ] ZIP+JSON reader/writer, manifest/schema/semantic validator, shared fixtures/types, canonical compiler.
+- [ ] ID allocation and version-specific packet codec; per-viewer baseline spawn/update/remove on actual Java client. Verify zero real Bukkit/NMS display entities.
+- [ ] Studio viewport, editable bone/part tree, block/item primitives, transforms/pivots, import/export real .ldpet and canonical validate.
+- [ ] Export calibration cube/arm directly from Studio, drop in plugin/model, reload and spawn, rotate and move parent, remove. CLI inspect/validate same bytes.
+- [ ] Lifecycle baseline tests, actual game screenshots, matrix conformance Java/TS.
+**Gate:** Studio → file → actual Minecraft virtual geometry is proven. Not a mock, no Bukkit renderer.
 
-### Phase 1 — Vertical slice: model + Bukkit renderer (MVP)
-- [ ] JSON model loader/schema + semantic validation, compiled bone tree, FK transform math.
-- [ ] Real BlockDisplay and ItemDisplay render adapter, correct origin/pivot/yaw, create/update/destroy.
-- [ ] Initial full snapshot, root anchor, cleanup, commands/debug, basic visibility and lifecycle tests.
-- [ ] Golden cube/arm and static fox prototype, screenshots from game.
-**Gate:** spawn a multi-part model from JSON, rotate parent with child parts following correctly, move root, remove with no orphans. Validate actual in-game output, not just compilation.
+### Phase 2 — Animation pipeline and polished pet
+- [ ] Clip format/player/mixer, interpolation metadata, state machine, events, root anchor and owner follow.
+- [ ] Studio timeline/keyframe editor, playback, scrub, easing, loop, export/reopen clips, core/preview parity.
+- [ ] Ember Fox rig and detailed visuals, idle/walk/run/sit, procedural tail/ears, transitional playback.
+- [ ] CLI asset ops/render multi-view, actual in-game capture (first pose, transitions, root movement, late viewer, teleport).
+**Gate:** smooth animated asset made and edited in Studio without plugin rebuild; real game validation; no ghost entities.
 
-### Phase 2 — Animation and first production-quality pet
-- [ ] Clip format/player/mixer, interpolation, transition state, events, procedural breathing/tail, head-look.
-- [ ] Basic pet follow anchor and velocity-driven idle/walk/run, teleport reset.
-- [ ] Ember Fox complete model with tuned clips; capture actual idle/walk/run/sit transitions.
-- [ ] Unit tests for time, looping, slerp, layers, event dedupe; real client movement test.
-**Gate:** smooth loop and transitions, correct pivots/child motion, no repeated event/visual snap in expected conditions.
+### Phase 3 — Authoring ecosystem and reload
+- [ ] Integrated Studio inspector, gizmos, undo/redo, symmetry, material/state palette, snapshots, attachment sockets/variants, deterministic preview and recording.
+- [ ] Shared Asset SDK atomic ops, CLI and optional local AI bridge, structured diagnostics, source edits → Studio → .ldpet.
+- [ ] Archive security tests, migration, content-hash cache, transactional registry and safe hot reload; old model remains on bad export.
+- [ ] Author Jade Eagle or Azure Dragon using Studio/SDK, prove actual clips and geometry.
+**Gate:** new original pet created via AI tools and refined in Studio, exported to same plugin and rendered; invalid update safely rejected. No separate disconnected editor.
 
-### Phase 3 — AI model pipeline and preview
-- [ ] CLI API, atomic patch/export/validate; parametric/mirror generators and budget report.
-- [ ] Three.js deterministic renderer + multi-view/contact sheet + clip preview.
-- [ ] Author/refine original eagle or dragon via data tools; ensure preview/game parity for sample fixtures.
-- [ ] SDK documentation, JSON examples, errors explained, no manual Java changes per model.
-**Gate:** AI can generate/edit/preview/validate/export a new model solely through data/SDK. Test exported model in actual game.
+### Phase 4 — Performance and runtime scale
+- [ ] Spatial visibility, per-viewer LOD, dirty metadata, shared pose/compiler cache, budgets, lifecycle-aware queue, adaptive cadence.
+- [ ] Studio LOD editor, original alternative geometry, side-by-side previews and estimate panel.
+- [ ] Advanced animation layers, procedural constraints, IK, flight, spring motion and foot tests as appropriate.
+- [ ] Real two-viewer LOD demonstration; run B0–B8 at safe staging load and record actual results; optimize bottlenecks and re-test.
+**Gate:** measured defaults, same asset rendered differently per viewer, stability under configured workload, no unbounded queue, packet ID collisions, parts or memory leaks.
 
-### Phase 4 — Full editor and advanced motion
-- [ ] Bone hierarchy, transform gizmos, material library, timeline, keyframes, variant/LOD controls, undo/redo, round-trip tests.
-- [ ] Procedural animation layers, constraints, IK/foot planting, flight, spring secondary motion, socket attachments.
-- [ ] Refine animation with video evidence and IK fallback tests.
-**Gate:** user edits pose and animation visually, reopens unchanged asset and plays in Minecraft; supported motions pass quality gates.
+### Phase 5 — Platform hardening and compatibility
+- [ ] Paper and Purpur real tests, optional Via/Velocity staging, actual region scheduler/Folia tests before claim.
+- [ ] Optional enhanced resource pack mode and vanilla fallback; refusal/acceptance tests.
+- [ ] Evaluate verified packet-based Bedrock adapter; if not achievable, record specific scope/limitations and hide safe unsupported visuals; never create real fallback display entities.
+- [ ] Existing LeDatHPet compatibility, permissions, abuse protection, shutdown and release rollback.
+**Gate:** matrix with real evidence; unsupported features clearly marked, Java core independently stable.
 
-### Phase 5 — Optimization and packet renderer
-- [ ] Profile baseline Bukkit renderer before optimization, add LOD, spatial visibility, budgets, dirty tracking.
-- [ ] Implement independent PacketEvents renderer only with verified metadata and entity ID ownership.
-- [ ] Test per-viewer LOD, new viewer baseline, world/quit/rejoin/rapid toggles, client protocol and optional dependencies.
-- [ ] Execute B0–B6 workloads and record actual server, packet and real client measurements.
-**Gate:** compare against baseline; no ghosts, unbounded queues or unbounded retained handles; performance targets documented honestly. Keep Bukkit fallback.
+### Phase 6 — Integrated release
+- [ ] Finish release-scope original models and quality review; package plugin JAR, Studio, CLI/SDK, format schemas, examples and docs together.
+- [ ] Complete cross-language fixtures, automated CI, real client regression, soak benchmark, release hashes, deployment/rollback guide.
+- [ ] Final import/export round-trip; create/edit/export a brand-new model, install manually and animate in staging. Prove all mandatory requirements.
+**Gate:** one coherent product, not a plugin and editor that only work independently. All mandatory gates PASS, or report release blocked/not verified; optional unsupported features explicitly excluded. Do not auto-deploy to production.
 
-### Phase 6 — Compatibility, hardening and release
-- [ ] Paper/Purpur test matrix, Velocity staging, Folia scheduler verification if available.
-- [ ] Evaluate and build Geyser backend/fallback separately, actual Bedrock tests if hardware available.
-- [ ] Complete other sample models, admin/user docs, migration, CI, packaging, dependency licenses.
-- [ ] Run regression matrix, release jar and editor/CLI build, hashes, rollback instructions.
-**Gate:** publish only verified compatibility claims, mark unsupported and pending features clearly; deliver staging-ready release, not automatically production deploy.
+## 15. Test matrix and evidence gates
 
-## 15. Test matrix — minimum release requirements
-
-| Category | Cases / evidence |
+| Category | Required cases |
 |---|---|
-| Build | clean build, pinned deps, unit/integration tests, jar inspection, startup/shutdown logs |
-| Parser | valid schema, unknown versions, invalid/truncated file, bad material, oversized file, malicious paths, cycles, duplicates |
-| Transform | axis signs, pivot, parent/child, quaternion q/-q, item origin, root yaw, mirror, precision, no drift |
-| Animation | easing, rotation interpolation, loop seam, seek, speed, blending, missing channels, events once, lag catch-up |
-| Physics | unreachable IK target, floor changes, stairs/slabs, long dt, teleport reset, no NaN |
-| In-game visuals | initial spawn/first frame, multiple angles, walking/idle/turning, clip blend, root movement, late viewer and teleport |
-| Lifecycle | duplicate remove, despawn/reload, owner quit/death, world/chunk unload, restart, invalid anchor, model revision |
-| Packet | IDs unique, spawn-before-metadata, metadata deltas, despawn, reconnect/dimension, per-viewer hide/LOD, no stale updates |
-| Editor/SDK | round-trip, undo/redo, imported unknown features, cameras, deterministic preview, export/validation, malformed input |
-| Performance | B0–B6, heap stability, entity/packet counts, MSPT percentiles, client FPS, budget downgrade |
-| Security | permission gates, no arbitrary commands, bounded resource use, traversal rejected, safe cleanup |
-| Compatibility | Java 1.21.11 Paper/Purpur, optional verified Folia, Velocity staging, Bedrock with/without pack if implemented |
+| Build | clean Gradle + TS build/test, dependencies pinned, plugin enable/disable, Studio launch |
+| Archive | magic/version, CRC/invalid ZIP, duplicates/case/traversal, nested/oversize/zip bomb, malformed JSON, unknown required capability, cyclic bones, invalid materials, cache corrupt/stale |
+| Format | Studio import/export and CLI round-trip, canonical schema and migration old fixtures, deterministic archive entries, same exported bytes used by plugin |
+| Math | joint origin, parent-child, root yaw, large position, mirror, item context, quaternion q/-q, cross-language golden matrices and pose samples |
+| Animation | loop seam, clip speed, transitions, layers, missing channels, typed events once, procedural dt, unreachable IK, reset on teleport |
+| Packet | native version metadata and serializers, spawn-before-baseline, root movement, valid IDs, real/virtual coexistence, duplicate/stale generations, destroy ownership, unsupported client and fallback |
+| Client | real Java screenshots/video, correct initial pose, idle/walk/fly, late viewer, independently chosen LOD, world/respawn/quit/reload/shutdown, no ghost or accidental real entities |
+| Studio | actual New/edit bone/material/transform/keyframe/playback/undo/redo/validate/export/reopen, timeline, LOD, errors, no dummy/nonfunctional features |
+| SDK | deterministic safe operations, dry-run/rollback, same contract as Studio, headless render actual files, imported patch undo |
+| Gameplay | existing pet workflow, owner quit/death/teleport, permissions and server-authoritative interactions |
+| Security | local bridge auth/origin/path restrictions, no commands in assets, caps and bounded parser/queues, spoofed/stale ID rejected, no unrelated entity destruction |
+| Performance | baseline, B0–B8, dense/dispersed, actual bytes and client FPS, steady memory/queues, adaptive degradation, supported capacity with evidence |
+| Compatibility | native Paper/Purpur required, separately evidenced optional Via/Velocity/Folia/Bedrock/pack integrations |
+| Maintenance | corrupted archive reload retains old revision, migration, incompatible client fail-safe, compiler cache invalidate, dependency upgrade regression |
 
-Automated:
-- Pure core tests in CI without requiring Minecraft.
-- Integration test harness in isolated server, scripted command sequences, parse logs and inspect entity/instance counts.
-- Real-client screenshots/video where feasible. Server-side automated tests cannot certify aesthetics or real client FPS.
-- Golden reference screenshots with fixed camera/lighting for editor; actual client matching with tolerances, not promise of pixel-perfect rendering. Manual art-review checklist remains required.
-- Reproduce regressions with fixtures before changing engine logic.
+Use tests without game for pure compiler/math/format, protocol sequence tests with fake transport for ordering only, staged actual server/client for wire+visual behavior, browser UI E2E for Studio. Fake transport cannot establish compatibility. Record exact commands, output/build hash/environment, screenshots or video and hash/revision of asset. PASS / FAIL / BLOCKED / NOT RUN. No unsupported blanket claims.
 
-Every checklist item marked DONE must have evidence reference (test name/log, screenshot, video, or benchmark report). Record environment, timestamp, commit/build hash, and test output. Explicit statuses: PASS / FAIL / BLOCKED / NOT RUN. Never convert BLOCKED into PASS.
+## 16. Required final deliverables
 
-## 16. Final deliverables
-- Complete source repository, Gradle wrapper and reproducible build/test commands.
-- Compatible plugin JAR(s) with versioned release assets and SHA-256.
-- JSON schema, format and coordinate math reference, CLI/SDK docs and examples.
-- Original assets and animations above (with implemented status and evidence), editor/preview tool and optional import/export.
-- Config samples, permissions, troubleshooting guide, known limitations, performance report, compatibility matrix, rollback instructions.
-- IMPLEMENTATION_STATUS.md with completed/remaining checklist, actual evidence, dependency versions and unresolved decisions.
-- Short user guide: install in staging, start, spawn fox, play animation, view stats, remove example, use AI SDK to create own pet.
-- Final report must distinguish what actually ran, visual proof, measured results, optional features omitted, test environment limitations and suggested next actions.
+- Existing/new LeDatHPet source monorepo, root build/test commands, Gradle wrapper, locked Node dependencies, reproducible build versions.
+- Packet-only LeDatHPet plugin JAR(s), required PacketEvents dependency setup, permissions/config, SHA-256 and tested target versions. No generated real-display renderer code path.
+- **LDPet Studio working full editor** (local launcher/build), live preview, rigging, timeline/animation, LOD, model stats, validated .ldpet import/export; SDK/CLI usable from same repository with documented command contract.
+- Canonical ZIP/JSON specification, shared schemas/types/fixtures, Java compiler/caches, migration rules, compatible source archives, generated original examples.
+- Source models, actual exported .ldpet files, thumbnails and real-game evidence for release models.
+- Benchmark report (real measurements + validated resource limits), compatibility/security/maintenance docs, update and rollback procedures, staging quick-start.
+- IMPLEMENTATION_STATUS.md with linked evidence per gate, optional unimplemented items, test statuses and reasons.
+- End-to-end user guide: open Studio, build/edit model, animate, validate/export dragon.ldpet, copy to plugin/model, reload, spawn, inspect LOD/stats, remove model safely, update archive and rollback.
+- Release bundle uses one coherent version matrix, even though Java plugin and Studio are separate runtime binaries.
 
-## 17. Acceptance checklist for the AI agent
+## 17. Definition of done (mandatory)
+- [ ] Original visual pet geometry is handled entirely as virtual Display Entity packets; real-world render-entity count is zero in tests.
+- [ ] .ldpet is a real ZIP+JSON archive, supports versioning, strict bounds, migration/cache and validation. Invalid asset does not crash plugin or remove good revision.
+- [ ] Studio is interactive and genuinely edits geometry, rig, timeline and LOD, then exports the exact archive consumed by plugin.
+- [ ] AI SDK/CLI edits and previews the same source, and Studio reopens the result without loss. Java/TS conformance passes.
+- [ ] Adding a new model requires only asset export/copy/reload, not modifying Java code or rebuilding JAR.
+- [ ] At least one detailed pet and one distinct articulation/flight example, with convincing animation and actual Java-client evidence.
+- [ ] Per-viewer selection/LOD, full new-viewer baseline, safe ID management, bounded updates and lifecycle cleanup proven in real tests.
+- [ ] Actual measured performance recorded and conservative caps chosen; no "zero lag" claims.
+- [ ] Compatibility and deployment docs distinguish verified targets, degraded behavior, feature flags and blocked tests.
+- [ ] Release package includes plugin, Studio, SDK, format docs, examples, tests and build instructions. No mandatory API key or public service.
 
-- [ ] A new original model can be created from scratch via JSON/SDK without writing new Java classes.
-- [ ] Model appears on unmodified Java client without a mandatory pack.
-- [ ] Parent transforms correctly move attached geometry, including BlockDisplay/ItemDisplay origin differences.
-- [ ] At least one detailed pet has correct idle + walk + transition and coherent secondary motion.
-- [ ] Actual in-game evidence shows the model and animation; preview-only status disclosed if client inaccessible.
-- [ ] Runtime supports spawn/move/animate/destroy without ghost entities, unsafe async access or unbounded growth.
-- [ ] Required automated tests pass and failures are documented.
-- [ ] Performance reported from comparable repeatable workloads, not fabricated numbers.
-- [ ] Unsupported optional features degrade safely and do not break Java core.
-- [ ] Source, build, docs, sample models and evidence delivered to the repository; no proprietary assets copied.
+## 18. Primary technical references (verify exact versions while implementing)
 
-## 18. Reference material and verification notes
+- Paper Display semantics: https://docs.papermc.io/paper/dev/display-entities/
+- Paper APIs and scheduler/Folia: https://docs.papermc.io/paper/dev/ ; https://docs.papermc.io/paper/dev/folia-support/
+- Minecraft display entity details: https://minecraft.wiki/w/Display
+- PacketEvents upstream / releases / docs: https://github.com/retrooper/packetevents ; https://github.com/retrooper/packetevents/releases ; https://docs.packetevents.com/
+- PacketEvents v2.11.0 added 1.21.11 support (select and test currently compatible release): https://github.com/retrooper/packetevents/compare/v2.10.1...v2.11.0
+- JOML math: https://github.com/JOML-CI/JOML
+- Three.js: https://threejs.org/docs/
+- JSON Schema: https://json-schema.org/
+- Blockbench documentation: https://www.blockbench.net/wiki/
+- Geyser custom entity API and Display limitations: https://geysermc.org/wiki/geyser/custom-entities/ ; https://github.com/GeyserMC/Geyser/issues/3810
+- Community extension (evaluate actual limitations/license; not automatically sufficient): https://github.com/GeyserExtensionists/GeyserDisplayEntity
 
-Use these primary upstream sources and inspect current version-specific docs before implementation:
-- Paper Display Entities: https://docs.papermc.io/paper/dev/display-entities/
-- Paper developer docs: https://docs.papermc.io/paper/dev/
-- Paper/Folia documentation: https://docs.papermc.io/paper/dev/folia-support/
-- Paper API Javadocs (select exact target): https://jd.papermc.io/
-- Minecraft display entity behavior and NBT: https://minecraft.wiki/w/Display
-- PacketEvents: https://github.com/retrooper/packetevents and https://docs.packetevents.com/
-- PacketEvents v2.11.0 added 1.21.11 support: https://github.com/retrooper/packetevents/compare/v2.10.1...v2.11.0 (select and test a suitable version, not blindly this version).
-- JOML: https://github.com/JOML-CI/JOML
-- Three.js docs: https://threejs.org/docs/
-- Blockbench developer docs: https://www.blockbench.net/wiki/
-- Geyser custom entities: https://geysermc.org/wiki/geyser/custom-entities/
-- Geyser issue on item/block display support: https://github.com/GeyserMC/Geyser/issues/3810
-- GeyserDisplayEntity community extension: https://github.com/GeyserExtensionists/GeyserDisplayEntity (evaluate limitations, compatibility, license and actual implementation).
+Planning facts: Java Display transformations and interpolation exist; PacketEvents release history includes 1.21.11 support; Geyser documentation confirms Java Display entities are not native Bedrock features. Exact wire metadata, allocator strategy, safe compatibility path, performance figures and Studio/game parity must be proven by implementation, not assumed from these references.
 
-Verified planning facts: Paper's Display entities permit transformations and client-side interpolation; PacketEvents release history includes 1.21.11 support; Bedrock lacks equivalent native Java display entities and Geyser needs translation/fallback. Exact adapter behavior, supported versions, numeric budgets and visual parity require execution-time verification.
+## 19. START TASK FOR AI
 
-## 19. Start now: first task for the AI
-
-Read this plan and the project's AGENTS.md. Inspect the repository. Implement Phase 0 and Phase 1 vertically, not merely scaffold files. Start with a golden articulated model made from actual BlockDisplay + ItemDisplay, then validate its transformations in Minecraft 1.21.11. After it works, implement Phase 2 and a high-quality original Ember Fox. Keep IMPLEMENTATION_STATUS.md current, record every test, and continue through the remaining phases while respecting the gates. If blocked by missing client/server/environment, describe the specific blocker and finish all independently verifiable work. Do not claim an implementation is finished until the relevant gate has evidence.
+Read AGENTS.md and this entire V2 plan, then inspect current LeDatHPet source. Update implementation status and begin Phase 0 + Phase 1 immediately: canonical ZIP+JSON loader/compiler, **pure PacketEvents virtual rendering from the start**, and a thin but real integrated Studio that creates and exports the articulated calibration .ldpet. Install exactly the exported file in the staging plugin/model directory and verify with an actual Minecraft Java 1.21.11 client. Next expand the same Studio and runtime together through animation, AI SDK, textured/model detail, LOD and measured performance. Never implement a Bukkit display renderer or postpone Studio as a separate detached project. Record blocked tests honestly and continue independent work. Final delivery must satisfy the integrated release gates.

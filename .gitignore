@@ -7,3 +7,6 @@
 plugins/
 server/
 *.log
+
+studio/node_modules/
+studio/dist/

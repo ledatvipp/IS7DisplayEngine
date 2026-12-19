@@ -1,77 +1,71 @@
-# IMPLEMENTATION STATUS
+# IMPLEMENTATION STATUS — LeDatHPet V2
 
-> Cập nhật lần cuối: 2026-12-19. Repo bắt đầu từ `plan.md`, không có `AGENTS.md` hay mã nguồn sẵn trong thư mục làm việc.
+> Cập nhật 2026-12-19. AGENTS.md và plan.md V2 đã được đọc đầy đủ. Đây là báo cáo trung thực của integrated slice, không phải claim toàn bộ release gate đã PASS.
 
-## Môi trường đã xác minh
+## Architecture decisions applied
 
-- Java 21: `C:\Program Files\Java\jdk-21` — dùng để build.
-- Gradle 8.10.2 — tải từ Gradle distribution và chạy thành công.
-- Paper API `io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT` — compile thành công.
-- Git repo: **NOT RUN / chưa khởi tạo**.
-- Paper server 1.21.11 và Java client: **BLOCKED**. API endpoint Paper distribution cho `1.21.11` trả HTTP 404 trong môi trường này, và không có client Minecraft để chụp ảnh hoặc ghi video.
+- `.ldpet` là ZIP+JSON canonical archive.
+- Java render path dùng PacketEvents virtual `BLOCK_DISPLAY` / `ITEM_DISPLAY` packets.
+- Không còn Bukkit `Display` entity renderer. Source `engine-paper` không gọi `World.spawnEntity`.
+- Studio, CLI, compiler và plugin dùng cùng model JSON contract.
+- PacketEvents 2.11.2 là compile-only dependency và plugin yêu cầu `packetevents` khi chạy.
 
-## Phase checklist
+## Phase gates
 
-| Phase | Trạng thái | Bằng chứng |
+| Phase | Status | Evidence |
 |---|---|---|
-| 0 — Discovery/baseline | PARTIAL | `plan.md` đã đọc. Build scaffold, dependency và plugin metadata có. Thiếu server/client thật. |
-| 1 — Model + Bukkit vertical slice | PASS (build/core), BLOCKED (in-game) | `:engine-core:test`, `:engine-paper:build`; source `DisplayEnginePlugin`. |
-| 2 — Animation + Ember Fox | PARTIAL | `ClipPlayerTest` PASS, asset Ember Fox 43 parts/14 bones + idle/walk JSON. Chưa có ảnh game/transition capture. |
-| 3 — AI pipeline + preview | PARTIAL | CLI `validate`, schema khởi đầu và examples đã có. Chưa có Three.js renderer/editor. |
-| 4 — Full editor/IK | NOT STARTED | Chưa triển khai. |
-| 5 — Optimization/PacketEvents | NOT STARTED | Chưa triển khai, chưa benchmark. |
-| 6 — Compatibility/release hardening | NOT STARTED | Chưa test Folia, Geyser, Bedrock, Purpur matrix. |
+| 0 Foundation | PARTIAL | Java 21, Gradle, Paper API, PacketEvents compile. Real staging server/client unavailable. |
+| 1 Integrated packet slice | PARTIAL | `.ldpet` ZIP reader/writer, security test, PacketEvents packet renderer compile, Studio export/build. Live client and zero-world-entity proof BLOCKED. |
+| 2 Animation/polished pet | PARTIAL | Existing core clip tests and Ember Fox source archive. Studio timeline is scrub shell, full mixer/state machine and live animation proof NOT RUN. |
+| 3 Authoring/reload | PARTIAL | CLI pack/inspect/validate, Studio export, plugin transactional-safe archive read path started. Full invalid-reload regression and SDK atomic ops NOT RUN. |
+| 4 Scale/LOD | NOT STARTED | No per-viewer LOD, visibility culling, dirty metadata or B0–B8 benchmark. |
+| 5 Compatibility | NOT STARTED | No live Paper/Purpur/Folia/Velocity/Geyser/Bedrock matrix. |
+| 6 Release | NOT STARTED | No release bundle or final visual acceptance. |
 
-## Những gì đã chạy
+## Verified commands
 
 ```text
-:engine-core:test
-  ClipPlayerTest > loopsAndInterpolatesRotation() PASSED
-  TransformTest > cycleIsRejected() PASSED
-  TransformTest > parentRotationMovesChild() PASSED
-  TransformTest > oppositeQuaternionSlerpDoesNotFlip() PASSED
-
-:engine-paper:build
-  BUILD SUCCESSFUL
+:engine-core:test                 PASS (5 tests)
+:engine-paper:compileJava         PASS
+:npm run build --prefix studio    PASS
+CLI pack articulated_arm          PASS
+CLI pack emberfox                 PASS
+CLI inspect emberfox.ldpet        PASS
 ```
 
-JAR SHA-256 cần chạy lại sau mọi thay đổi:
+Plugin JAR SHA-256 (last full build): `549EC0985E5E6F3728083C3F28130CCC547BC226E58AD18468BDAA667396E0E6`.\n\nThe archive inspection output verified `manifest.json`, `model.json`, model id `is7mc:emberfox`, and deterministic content hash `5211a8603a0555f7115556c93b1845b1fcf7157e242c2fc8f9a61868a37df012` for the current generated sample.
 
-```powershell
-Get-FileHash engine-paper/build/libs/IS7DisplayEngine-0.1.0.jar -Algorithm SHA256
-```
+## Current files
 
-## Vertical slice hiện có
+- `engine-core/.../LdpetArchive.java` — bounded ZIP reader/writer.
+- `engine-paper/.../PacketDisplayRenderer.java` — virtual spawn/metadata/destroy packets only.
+- `engine-paper/.../LeDatHPetPlugin.java` — `.ldpet` model directory, commands and lifecycle.
+- `studio/src/main.ts` — actual Three.js editor and ZIP exporter.
+- `assets/archives/*.ldpet` — real generated sample archives.
+- `docs/STUDIO.md`, `docs/SDK.md`, `docs/PACKET_PROTOCOL.md`, `docs/PERFORMANCE.md`, `docs/COMPATIBILITY.md`.
 
-- `engine-api` chứa contract bất biến cho vector, quaternion, transform, model và animation.
-- `engine-core` parse JSON, giới hạn file 2 MiB, kiểm tra schema version, duplicate/cycle/missing parent, compile skeleton theo topological order, FK pose và clip loop.
-- `engine-paper` spawn BlockDisplay/ItemDisplay, đặt `persistent=false`, cập nhật transform mỗi tick, dùng một scheduler chung, reload model/animation và cleanup toàn bộ entity khi disable/remove.
-- `/is7display spawn is7mc:emberfox` chọn idle clip đầu tiên được khai báo trong model.
-- Asset Ember Fox là thiết kế nguyên bản, không dùng model Marketplace hay server khác.
+## Blockers and risks
 
-## Rủi ro và giới hạn trung thực
+1. No local Paper/Purpur 1.21.11 server and Java client are available. Packet metadata indices and visual correctness remain UNVERIFIED.
+2. PacketEvents is compile-tested only. Runtime plugin wiring, protocol serializer behavior and client compatibility need a real server.
+3. The renderer currently sends bind-pose metadata on a shared cadence. It lacks viewer LOD, dirty-state suppression and animation pose packets.
+4. Studio has a working editable primitive scene and export path, but keyframe authoring, undo/redo, LOD inspector and multi-angle evidence are incomplete.
+5. `manifest.json` structure is validated for required presence and archive safety. Strict manifest capability migration and content cache invalidation are still pending.
+6. `AGENTS.md` is user-provided working instruction and remains uncommitted. `plan.md` is user-modified V2 input and is preserved.
 
-1. **Chưa có in-game evidence.** Không được coi README SVG là screenshot Minecraft.
-2. **Renderer còn đơn giản.** Chưa có culling/LOD, packet backend, view-per-viewer, dirty tracking, socket, variant, bounds culling hay metrics.
-3. **Validation chưa strict hoàn toàn.** JSON Schema là tài liệu khởi đầu, loader còn cho phép unknown fields.
-4. **Không có plugin integration với LeDatPlatform.** Repo mới này là engine độc lập theo plan, chưa bịa API platform.
-5. **Không claim Folia/Geyser/Bedrock.** Cần server/client thật và kiểm tra version riêng.
-
-## Lệnh tái lập
+## Reproducible commands
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
 .\gradlew.bat clean test
 .\gradlew.bat :engine-paper:build
 .\gradlew.bat :engine-tools:installDist
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\models\emberfox.json
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat inspect assets\archives\emberfox.ldpet
+npm install --prefix studio
+npm run build --prefix studio
 ```
 
-## Bước tiếp theo có điều kiện
+## Next verified milestone
 
-- Có Paper/Purpur 1.21.11 server staging và Java client → spawn arm + Ember Fox, chụp sáu góc, quay idle/walk, kiểm tra entity cleanup.
-- Sau visual gate → thêm state machine/follow anchor, LOD/visibility, benchmark B0–B6.
-- Sau core contract ổn định → bắt đầu Three.js editor và Blockbench subset importer.
+Obtain an isolated Paper/Purpur 1.21.11 server with PacketEvents 2.11.2 and one Java client. Copy the Studio-exported `.ldpet` without rebuilding the JAR, spawn it, capture screenshots/video, inspect `/summon` entity count for zero render entities, and then implement LOD/dirty updates from measured packet traces.
 
-
-JAR SHA-256 (last full build): 4CCA2814449A2124CE2F30071DAD36F880AF9922FE1401BA21984351D44B59D7.
