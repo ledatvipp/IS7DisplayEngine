@@ -62,6 +62,18 @@ Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → 
 
 Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở các sample `.ldpet`.
 
+#### Concept trước khi dựng model
+
+Sky Dragon được bắt đầu bằng một ảnh concept để khóa silhouette. Các điểm nối bắt buộc phải chồng mép gồm cổ → đầu, vai → cánh, thân → chân và thân → đuôi. Quả cầu sáng là hiệu ứng bay quanh pet, không phải bộ phận cơ thể.
+
+![Concept Sky Dragon liền khối](docs/images/sky-dragon-concept.png)
+
+#### Kết quả Studio sau khi bám concept
+
+Ảnh dưới đây là preview thật từ Studio sau khi import archive đã chỉnh. Thân và các khớp được thu gọn để không còn khoảng hở giữa các đoạn.
+
+![Sky Dragon cohesive preview trong LDPet Studio](docs/images/sky-dragon-studio-cohesive.png)
+
 | Góc Iso | Góc Front |
 |---|---|
 | ![Ember Fox trong LDPet Studio, góc Iso](docs/images/emberfox-studio-iso.png) | ![Ember Fox trong LDPet Studio, góc Front](docs/images/emberfox-studio-front.png) |

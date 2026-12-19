@@ -17,7 +17,7 @@
       "id": "body",
       "pivot": [
         0,
-        0.78,
+        1.05,
         0
       ],
       "parent": "root"
@@ -26,8 +26,8 @@
       "id": "neck",
       "pivot": [
         0,
-        0.26,
-        0.5
+        0.42,
+        0.62
       ],
       "parent": "body"
     },
@@ -35,8 +35,8 @@
       "id": "head",
       "pivot": [
         0,
-        0.18,
-        0.34
+        0.4,
+        0.46
       ],
       "parent": "neck"
     },
@@ -44,25 +44,25 @@
       "id": "jaw",
       "pivot": [
         0,
-        -0.12,
-        0.3
+        -0.34,
+        0.33
       ],
       "parent": "head"
     },
     {
       "id": "wing_left",
       "pivot": [
-        -0.42,
-        0.2,
-        0.02
+        -0.62,
+        0.36,
+        0
       ],
       "parent": "body"
     },
     {
       "id": "wing_left_tip",
       "pivot": [
-        -0.4,
-        0.06,
+        -0.65,
+        0,
         0
       ],
       "parent": "wing_left"
@@ -70,17 +70,17 @@
     {
       "id": "wing_right",
       "pivot": [
-        0.42,
-        0.2,
-        0.02
+        0.62,
+        0.36,
+        0
       ],
       "parent": "body"
     },
     {
       "id": "wing_right_tip",
       "pivot": [
-        0.4,
-        0.06,
+        0.65,
+        0,
         0
       ],
       "parent": "wing_right"
@@ -89,8 +89,8 @@
       "id": "tail_1",
       "pivot": [
         0,
-        0.08,
-        -0.62
+        0,
+        -0.78
       ],
       "parent": "body"
     },
@@ -99,7 +99,7 @@
       "pivot": [
         0,
         0,
-        -0.34
+        -0.56
       ],
       "parent": "tail_1"
     },
@@ -108,43 +108,43 @@
       "pivot": [
         0,
         0,
-        -0.3
+        -0.5
       ],
       "parent": "tail_2"
     },
     {
       "id": "leg_fl",
       "pivot": [
-        -0.28,
-        -0.2,
-        0.35
+        -0.48,
+        -0.4,
+        0.42
       ],
       "parent": "body"
     },
     {
       "id": "leg_fr",
       "pivot": [
-        0.28,
-        -0.2,
-        0.35
+        0.48,
+        -0.4,
+        0.42
       ],
       "parent": "body"
     },
     {
       "id": "leg_bl",
       "pivot": [
-        -0.28,
-        -0.2,
-        -0.35
+        -0.48,
+        -0.4,
+        -0.42
       ],
       "parent": "body"
     },
     {
       "id": "leg_br",
       "pivot": [
-        0.28,
-        -0.2,
-        -0.35
+        0.48,
+        -0.4,
+        -0.42
       ],
       "parent": "body"
     },
@@ -152,7 +152,7 @@
       "id": "orb_top",
       "pivot": [
         0,
-        0.65,
+        2.45,
         0
       ],
       "parent": "root"
@@ -160,18 +160,18 @@
     {
       "id": "orb_left",
       "pivot": [
-        -0.8,
-        0.25,
-        0.25
+        -1.85,
+        1.15,
+        0.55
       ],
       "parent": "root"
     },
     {
       "id": "orb_right",
       "pivot": [
-        0.8,
-        0.25,
-        0.25
+        1.85,
+        1.15,
+        0.55
       ],
       "parent": "root"
     },
@@ -179,8 +179,8 @@
       "id": "orb_front",
       "pivot": [
         0,
-        0.1,
-        0.95
+        0.8,
+        2.1
       ],
       "parent": "root"
     }
@@ -203,9 +203,9 @@
         1
       ],
       "scale": [
-        0.52,
-        0.38,
-        0.72
+        1.18,
+        0.78,
+        1.38
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -217,8 +217,8 @@
       "blockState": "minecraft:bone_block",
       "translation": [
         0,
-        0.02,
-        0.47
+        0,
+        0.66
       ],
       "rotation": [
         0,
@@ -227,9 +227,9 @@
         1
       ],
       "scale": [
-        0.38,
-        0.3,
-        0.26
+        0.9,
+        0.62,
+        0.34
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -241,7 +241,7 @@
       "blockState": "minecraft:lime_concrete",
       "translation": [
         0,
-        0.3,
+        0.42,
         -0.08
       ],
       "rotation": [
@@ -251,9 +251,9 @@
         1
       ],
       "scale": [
-        0.28,
-        0.08,
-        0.45
+        0.48,
+        0.14,
+        0.9
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -275,9 +275,9 @@
         1
       ],
       "scale": [
-        0.35,
-        0.34,
-        0.34
+        0.72,
+        0.62,
+        0.68
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -290,7 +290,7 @@
       "translation": [
         0,
         0.02,
-        0.22
+        0.28
       ],
       "rotation": [
         0,
@@ -299,9 +299,9 @@
         1
       ],
       "scale": [
-        0.25,
-        0.22,
-        0.18
+        0.54,
+        0.45,
+        0.3
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -313,8 +313,8 @@
       "blockState": "minecraft:green_concrete",
       "translation": [
         0,
-        0.1,
-        0.16
+        0.02,
+        0
       ],
       "rotation": [
         0,
@@ -323,9 +323,9 @@
         1
       ],
       "scale": [
-        0.42,
-        0.34,
-        0.4
+        0.88,
+        0.72,
+        0.78
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -337,8 +337,8 @@
       "blockState": "minecraft:lime_concrete",
       "translation": [
         0,
-        0.3,
-        0.2
+        0.38,
+        0.08
       ],
       "rotation": [
         0,
@@ -347,9 +347,9 @@
         1
       ],
       "scale": [
-        0.3,
-        0.08,
-        0.25
+        0.64,
+        0.14,
+        0.46
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -361,8 +361,8 @@
       "blockState": "minecraft:green_concrete",
       "translation": [
         0,
-        0.02,
-        0.43
+        0,
+        0.36
       ],
       "rotation": [
         0,
@@ -371,9 +371,9 @@
         1
       ],
       "scale": [
-        0.3,
-        0.2,
-        0.25
+        0.66,
+        0.42,
+        0.36
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -386,7 +386,7 @@
       "translation": [
         0,
         -0.03,
-        0.58
+        0.56
       ],
       "rotation": [
         0,
@@ -395,9 +395,9 @@
         1
       ],
       "scale": [
-        0.23,
-        0.13,
-        0.14
+        0.48,
+        0.24,
+        0.22
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -410,7 +410,7 @@
       "translation": [
         0,
         -0.02,
-        0.16
+        0.15
       ],
       "rotation": [
         0,
@@ -419,9 +419,9 @@
         1
       ],
       "scale": [
-        0.25,
-        0.1,
-        0.2
+        0.54,
+        0.2,
+        0.3
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -432,9 +432,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        -0.2,
-        0.17,
-        0.38
+        -0.43,
+        0.18,
+        0.43
       ],
       "rotation": [
         0,
@@ -443,9 +443,9 @@
         1
       ],
       "scale": [
-        0.06,
-        0.07,
-        0.035
+        0.13,
+        0.15,
+        0.05
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -456,9 +456,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        0.2,
-        0.17,
-        0.38
+        0.43,
+        0.18,
+        0.43
       ],
       "rotation": [
         0,
@@ -467,9 +467,9 @@
         1
       ],
       "scale": [
-        0.06,
-        0.07,
-        0.035
+        0.13,
+        0.15,
+        0.05
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -480,9 +480,9 @@
       "type": "block",
       "blockState": "minecraft:sea_lantern",
       "translation": [
-        -0.2,
-        0.19,
-        0.405
+        -0.43,
+        0.21,
+        0.47
       ],
       "rotation": [
         0,
@@ -491,9 +491,9 @@
         1
       ],
       "scale": [
-        0.02,
-        0.02,
-        0.012
+        0.035,
+        0.035,
+        0.016
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -504,9 +504,9 @@
       "type": "block",
       "blockState": "minecraft:sea_lantern",
       "translation": [
-        0.2,
-        0.19,
-        0.405
+        0.43,
+        0.21,
+        0.47
       ],
       "rotation": [
         0,
@@ -515,9 +515,9 @@
         1
       ],
       "scale": [
-        0.02,
-        0.02,
-        0.012
+        0.035,
+        0.035,
+        0.016
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -528,9 +528,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        -0.16,
-        0.38,
-        0.02
+        -0.25,
+        0.45,
+        -0.02
       ],
       "rotation": [
         0.0,
@@ -539,9 +539,9 @@
         0.9876883405951378
       ],
       "scale": [
-        0.07,
-        0.16,
-        0.08
+        0.12,
+        0.28,
+        0.15
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -552,9 +552,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        0.16,
-        0.38,
-        0.02
+        0.25,
+        0.45,
+        -0.02
       ],
       "rotation": [
         0.0,
@@ -563,9 +563,9 @@
         0.9876883405951378
       ],
       "scale": [
-        0.07,
-        0.16,
-        0.08
+        0.12,
+        0.28,
+        0.15
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -576,9 +576,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        -0.26,
-        0.03,
-        0.02
+        -0.34,
+        0,
+        0
       ],
       "rotation": [
         -0.00850117565345496,
@@ -587,9 +587,9 @@
         0.9901283591011188
       ],
       "scale": [
-        0.52,
-        0.1,
-        0.14
+        0.7,
+        0.2,
+        0.24
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -600,9 +600,9 @@
       "type": "block",
       "blockState": "minecraft:lime_concrete",
       "translation": [
-        -0.38,
-        0.02,
-        0.18
+        -0.56,
+        0,
+        0.16
       ],
       "rotation": [
         -0.0030427346494848917,
@@ -611,9 +611,9 @@
         0.9966145903260724
       ],
       "scale": [
-        0.56,
-        0.045,
-        0.32
+        1.0,
+        0.1,
+        0.66
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -624,9 +624,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        -0.24,
-        0.02,
-        0.02
+        -0.3,
+        0,
+        0
       ],
       "rotation": [
         -0.013634161991913887,
@@ -635,9 +635,9 @@
         0.9839298882679104
       ],
       "scale": [
-        0.48,
-        0.08,
-        0.11
+        0.58,
+        0.16,
+        0.18
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -648,9 +648,9 @@
       "type": "block",
       "blockState": "minecraft:green_concrete",
       "translation": [
-        -0.32,
-        0.0,
-        0.13
+        -0.38,
+        0,
+        0.12
       ],
       "rotation": [
         -0.007291537003443835,
@@ -659,9 +659,9 @@
         0.9920992900156518
       ],
       "scale": [
-        0.42,
-        0.035,
-        0.23
+        0.8,
+        0.08,
+        0.48
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -672,9 +672,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        0.26,
-        0.03,
-        0.02
+        0.34,
+        0,
+        0
       ],
       "rotation": [
         -0.00850117565345496,
@@ -683,9 +683,9 @@
         0.9901283591011188
       ],
       "scale": [
-        0.52,
-        0.1,
-        0.14
+        0.7,
+        0.2,
+        0.24
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -696,9 +696,9 @@
       "type": "block",
       "blockState": "minecraft:lime_concrete",
       "translation": [
-        0.38,
-        0.02,
-        0.18
+        0.56,
+        0,
+        0.16
       ],
       "rotation": [
         -0.0030427346494848917,
@@ -707,9 +707,9 @@
         0.9966145903260724
       ],
       "scale": [
-        0.56,
-        0.045,
-        0.32
+        1.0,
+        0.1,
+        0.66
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -720,9 +720,9 @@
       "type": "block",
       "blockState": "minecraft:orange_concrete",
       "translation": [
-        0.24,
-        0.02,
-        0.02
+        0.3,
+        0,
+        0
       ],
       "rotation": [
         -0.013634161991913887,
@@ -731,9 +731,9 @@
         0.9839298882679104
       ],
       "scale": [
-        0.48,
-        0.08,
-        0.11
+        0.58,
+        0.16,
+        0.18
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -744,9 +744,9 @@
       "type": "block",
       "blockState": "minecraft:green_concrete",
       "translation": [
-        0.32,
-        0.0,
-        0.13
+        0.38,
+        0,
+        0.12
       ],
       "rotation": [
         -0.007291537003443835,
@@ -755,9 +755,9 @@
         0.9920992900156518
       ],
       "scale": [
-        0.42,
-        0.035,
-        0.23
+        0.8,
+        0.08,
+        0.48
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -770,7 +770,7 @@
       "translation": [
         0,
         0,
-        -0.2
+        -0.25
       ],
       "rotation": [
         0,
@@ -779,9 +779,9 @@
         1
       ],
       "scale": [
-        0.3,
-        0.3,
-        0.35
+        0.58,
+        0.55,
+        0.7
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -794,7 +794,7 @@
       "translation": [
         0,
         0,
-        -0.35
+        -0.46
       ],
       "rotation": [
         0,
@@ -803,9 +803,9 @@
         1
       ],
       "scale": [
-        0.21,
-        0.21,
-        0.08
+        0.42,
+        0.42,
+        0.1
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -818,7 +818,7 @@
       "translation": [
         0,
         0,
-        -0.18
+        -0.22
       ],
       "rotation": [
         0,
@@ -827,9 +827,9 @@
         1
       ],
       "scale": [
-        0.24,
-        0.24,
-        0.3
+        0.46,
+        0.46,
+        0.7
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -842,7 +842,7 @@
       "translation": [
         0,
         0,
-        -0.31
+        -0.42
       ],
       "rotation": [
         0,
@@ -851,9 +851,9 @@
         1
       ],
       "scale": [
-        0.16,
-        0.16,
-        0.07
+        0.32,
+        0.32,
+        0.1
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -875,9 +875,9 @@
         1
       ],
       "scale": [
-        0.18,
-        0.18,
-        0.26
+        0.34,
+        0.34,
+        0.56
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -890,7 +890,7 @@
       "translation": [
         0,
         0,
-        -0.29
+        -0.34
       ],
       "rotation": [
         0,
@@ -899,9 +899,9 @@
         1
       ],
       "scale": [
-        0.1,
-        0.1,
-        0.16
+        0.2,
+        0.2,
+        0.22
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -923,9 +923,9 @@
         1
       ],
       "scale": [
-        0.16,
-        0.3,
-        0.16
+        0.28,
+        0.48,
+        0.32
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -937,8 +937,8 @@
       "blockState": "minecraft:bone_block",
       "translation": [
         0,
-        -0.42,
-        0.02
+        -0.58,
+        0.03
       ],
       "rotation": [
         0,
@@ -947,9 +947,9 @@
         1
       ],
       "scale": [
-        0.14,
-        0.23,
-        0.14
+        0.25,
+        0.5,
+        0.26
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -961,8 +961,8 @@
       "blockState": "minecraft:polished_blackstone",
       "translation": [
         0,
-        -0.62,
-        0.08
+        -0.92,
+        0.12
       ],
       "rotation": [
         0,
@@ -971,9 +971,9 @@
         1
       ],
       "scale": [
-        0.2,
-        0.1,
-        0.24
+        0.36,
+        0.16,
+        0.34
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -984,9 +984,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        -0.06,
-        -0.66,
-        0.16
+        -0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -995,9 +995,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1008,9 +1008,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        0.06,
-        -0.66,
-        0.16
+        0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1019,9 +1019,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1043,9 +1043,9 @@
         1
       ],
       "scale": [
-        0.16,
-        0.3,
-        0.16
+        0.28,
+        0.48,
+        0.32
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1057,8 +1057,8 @@
       "blockState": "minecraft:bone_block",
       "translation": [
         0,
-        -0.42,
-        0.02
+        -0.58,
+        0.03
       ],
       "rotation": [
         0,
@@ -1067,9 +1067,9 @@
         1
       ],
       "scale": [
-        0.14,
-        0.23,
-        0.14
+        0.25,
+        0.5,
+        0.26
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1081,8 +1081,8 @@
       "blockState": "minecraft:polished_blackstone",
       "translation": [
         0,
-        -0.62,
-        0.08
+        -0.92,
+        0.12
       ],
       "rotation": [
         0,
@@ -1091,9 +1091,9 @@
         1
       ],
       "scale": [
-        0.2,
-        0.1,
-        0.24
+        0.36,
+        0.16,
+        0.34
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1104,9 +1104,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        -0.06,
-        -0.66,
-        0.16
+        -0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1115,9 +1115,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1128,9 +1128,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        0.06,
-        -0.66,
-        0.16
+        0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1139,9 +1139,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1163,9 +1163,9 @@
         1
       ],
       "scale": [
-        0.16,
-        0.3,
-        0.16
+        0.28,
+        0.48,
+        0.32
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1177,8 +1177,8 @@
       "blockState": "minecraft:bone_block",
       "translation": [
         0,
-        -0.42,
-        0.02
+        -0.58,
+        0.03
       ],
       "rotation": [
         0,
@@ -1187,9 +1187,9 @@
         1
       ],
       "scale": [
-        0.14,
-        0.23,
-        0.14
+        0.25,
+        0.5,
+        0.26
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1201,8 +1201,8 @@
       "blockState": "minecraft:polished_blackstone",
       "translation": [
         0,
-        -0.62,
-        0.08
+        -0.92,
+        0.12
       ],
       "rotation": [
         0,
@@ -1211,9 +1211,9 @@
         1
       ],
       "scale": [
-        0.2,
-        0.1,
-        0.24
+        0.36,
+        0.16,
+        0.34
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1224,9 +1224,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        -0.06,
-        -0.66,
-        0.16
+        -0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1235,9 +1235,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1248,9 +1248,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        0.06,
-        -0.66,
-        0.16
+        0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1259,9 +1259,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1283,9 +1283,9 @@
         1
       ],
       "scale": [
-        0.16,
-        0.3,
-        0.16
+        0.28,
+        0.48,
+        0.32
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1297,8 +1297,8 @@
       "blockState": "minecraft:bone_block",
       "translation": [
         0,
-        -0.42,
-        0.02
+        -0.58,
+        0.03
       ],
       "rotation": [
         0,
@@ -1307,9 +1307,9 @@
         1
       ],
       "scale": [
-        0.14,
-        0.23,
-        0.14
+        0.25,
+        0.5,
+        0.26
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1321,8 +1321,8 @@
       "blockState": "minecraft:polished_blackstone",
       "translation": [
         0,
-        -0.62,
-        0.08
+        -0.92,
+        0.12
       ],
       "rotation": [
         0,
@@ -1331,9 +1331,9 @@
         1
       ],
       "scale": [
-        0.2,
-        0.1,
-        0.24
+        0.36,
+        0.16,
+        0.34
       ],
       "origin": "center",
       "lodGroup": "base"
@@ -1344,9 +1344,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        -0.06,
-        -0.66,
-        0.16
+        -0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1355,9 +1355,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
@@ -1368,9 +1368,9 @@
       "type": "block",
       "blockState": "minecraft:black_concrete",
       "translation": [
-        0.06,
-        -0.66,
-        0.16
+        0.12,
+        -0.96,
+        0.22
       ],
       "rotation": [
         0,
@@ -1379,9 +1379,9 @@
         1
       ],
       "scale": [
-        0.04,
-        0.04,
-        0.09
+        0.07,
+        0.07,
+        0.14
       ],
       "origin": "center",
       "lodGroup": "detail"
