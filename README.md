@@ -74,6 +74,10 @@ Sky Dragon được bắt đầu bằng một ảnh concept để khóa silhouet
 
 ![Sky Dragon cohesive preview trong LDPet Studio](docs/images/sky-dragon-studio-cohesive.png)
 
+Studio hiện dùng texture block vanilla Minecraft 1.21.11 cho blockState trong sample, gồm concrete, bone block, froglight, sea lantern và polished blackstone. Texture được lọc nearest để giữ đúng pixel art.
+
+![Sky Dragon với texture block Minecraft trong LDPet Studio](docs/images/sky-dragon-studio-textured.png)
+
 | Góc Iso | Góc Front |
 |---|---|
 | ![Ember Fox trong LDPet Studio, góc Iso](docs/images/emberfox-studio-iso.png) | ![Ember Fox trong LDPet Studio, góc Front](docs/images/emberfox-studio-front.png) |
@@ -121,3 +125,4 @@ Visual proof trên Minecraft Java 1.21.11, per-viewer LOD, packet ordering live,
 ## 📄 License
 
 Chưa chốt license pháp lý. Asset mẫu trong repo là nội dung nguyên bản.
+

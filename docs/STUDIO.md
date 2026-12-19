@@ -20,7 +20,8 @@ Mở URL local Vite hiển thị. Studio có viewport Three.js với orbit camer
 
 - **Mở asset** đọc `manifest.json` và `model.json` từ `.ldpet`, sau đó dựng bone hierarchy thật trong viewport.
 - **Export .ldpet** giữ `manifest.json`, `model.json`, animation references và các clip Studio đã chỉnh dưới `animations/*.json`.
-- Renderer dùng block material preview theo `blockState`. Preview này giúp kiểm tra bố cục và transform, còn màu block không thay thế kiểm tra rendering trên client Minecraft.
+- Renderer dùng texture block vanilla Minecraft 1.21.11 theo `blockState`, với side/top texture riêng cho bone block và ochre froglight. Texture được lọc nearest để giữ pixel art. Những block chưa có texture bundle vẫn dùng màu fallback để không làm hỏng layout.
 - Sample `sky_dragon.ldpet` được dựng sau concept `docs/images/sky-dragon-concept.png`. Các đoạn thân, cổ, vai cánh, chân và đuôi overlap có chủ đích để tạo một silhouette liền khối. Ảnh kiểm chứng hiện tại là `docs/images/sky-dragon-studio-cohesive.png`. Cánh có bone tip riêng và archive kèm animation idle/flight để kiểm tra pet nhiều khớp.
 
 Studio vẫn chưa có undo/redo, LOD inspector, item model preview hay live Minecraft capture. Các mục đó cần contract và acceptance gate riêng.
+
