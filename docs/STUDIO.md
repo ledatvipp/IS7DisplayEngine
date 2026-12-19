@@ -7,4 +7,19 @@ npm install --prefix studio
 npm run dev --prefix studio
 ```
 
-Mở URL local Vite hiển thị. Studio hiện có viewport orbit, hierarchy part, transform inspector, timeline scrub control và export ZIP+JSON `.ldpet`. Nút **Export .ldpet** tải archive có `manifest.json` và `model.json`. Đây là vertical slice thực tế, còn timeline keyframe editor đầy đủ, LOD panel và undo/redo đang nằm trong phase sau.
+Mở URL local Vite hiển thị. Studio có viewport Three.js với orbit camera, các góc Front/Side/Top/Iso, Transform gizmo cho move/rotate/scale, hierarchy bone → part, inspector 9 trường transform, import `.ldpet` và export ZIP+JSON.
+
+## Animation workflow
+
+- Chọn bone trong hierarchy hoặc chọn part để tác động lên bone của part đó.
+- Chọn clip ở timeline, scrub thanh thời gian, rồi bấm **＋ Key** để ghi rotation keyframe cho bone.
+- Nút **▶** phát clip theo `durationSeconds` và tôn trọng `loop`.
+- Clip có sẵn trong archive được đọc từ các JSON entry bổ sung. Nếu model chỉ chứa animation ID mà archive chưa kèm JSON, Studio giữ ID dưới dạng `reference` để không làm mất contract khi export.
+
+## Asset workflow
+
+- **Mở asset** đọc `manifest.json` và `model.json` từ `.ldpet`, sau đó dựng bone hierarchy thật trong viewport.
+- **Export .ldpet** giữ `manifest.json`, `model.json`, animation references và các clip Studio đã chỉnh dưới `animations/*.json`.
+- Renderer dùng block material preview theo `blockState`. Preview này giúp kiểm tra bố cục và transform, còn màu block không thay thế kiểm tra rendering trên client Minecraft.
+
+Studio vẫn chưa có undo/redo, LOD inspector, item model preview hay live Minecraft capture. Các mục đó cần contract và acceptance gate riêng.

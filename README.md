@@ -55,7 +55,7 @@ Archive loader chặn path traversal, duplicate entry, file mở rộng quá gi�
 
 ## 🎨 Studio
 
-Mở Studio bằng `npm run dev --prefix studio`. Editor hiện có viewport orbit, thêm block, hierarchy, transform inspector, timeline scrubber và export `.ldpet`. File Studio export được dùng trực tiếp với CLI và plugin, không cần sửa Java hay build lại JAR.
+Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → part, import/export `.ldpet`, Three.js transform gizmo, camera preset Front/Side/Top/Iso, timeline playback và rotation keyframe cơ bản. File Studio export được dùng trực tiếp với CLI và plugin, không cần sửa Java hay build lại JAR.
 
 Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.md`](docs/SDK.md) và [`docs/FORMAT.md`](docs/FORMAT.md).
 
