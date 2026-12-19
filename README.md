@@ -57,6 +57,14 @@ Archive loader chặn path traversal, duplicate entry, file mở rộng quá gi�
 
 Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → part, import/export `.ldpet`, Three.js transform gizmo, camera preset Front/Side/Top/Iso, timeline playback và rotation keyframe cơ bản. File Studio export được dùng trực tiếp với CLI và plugin, không cần sửa Java hay build lại JAR.
 
+### Ảnh chụp thật từ Studio
+
+Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở sample `emberfox.ldpet`.
+
+| Góc Iso | Góc Front |
+|---|---|
+| ![Ember Fox trong LDPet Studio, góc Iso](docs/images/emberfox-studio-iso.png) | ![Ember Fox trong LDPet Studio, góc Front](docs/images/emberfox-studio-front.png) |
+
 Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.md`](docs/SDK.md) và [`docs/FORMAT.md`](docs/FORMAT.md).
 
 ## 🛰️ Packet-only plugin

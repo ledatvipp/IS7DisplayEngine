@@ -7,7 +7,7 @@ npm install --prefix studio
 npm run dev --prefix studio
 ```
 
-Mở URL local Vite hiển thị. Studio có viewport Three.js với orbit camera, các góc Front/Side/Top/Iso, Transform gizmo cho move/rotate/scale, hierarchy bone → part, inspector 9 trường transform, import `.ldpet` và export ZIP+JSON.
+Mở URL local Vite hiển thị. Studio có viewport Three.js với orbit camera, các góc Front/Side/Top/Iso, nút **PNG** để tải ảnh preview, Transform gizmo cho move/rotate/scale, hierarchy bone → part, inspector 9 trường transform, import `.ldpet` và export ZIP+JSON.
 
 ## Animation workflow
 
