@@ -7,7 +7,7 @@ description: Packet-only LeDatHPet virtual Display Entity engine for IS7MC
 commands:
   ldpet:
     description: Manage display models
-    usage: /ldpet <spawn|remove|list|reload|stats>
+    usage: /ldpet <spawn|clip|remove|list|reload|stats>
     permission: ldpet.admin
 permissions:
   ldpet.admin:

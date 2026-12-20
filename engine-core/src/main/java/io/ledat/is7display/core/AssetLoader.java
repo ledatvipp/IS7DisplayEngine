@@ -11,6 +11,7 @@ public final class AssetLoader {
     public ModelAsset loadModel(Path file) throws IOException { if (!Files.isRegularFile(file)) throw new IOException("Missing model file: "+file); if (Files.size(file)>2_000_000) throw new IOException("Model file exceeds 2 MiB: "+file); return loadModel(Files.readAllBytes(file), file.toString()); }
     public ModelAsset loadModel(byte[] bytes, String source) throws IOException { if (bytes.length > 2_000_000) throw new IOException("Model file exceeds 2 MiB: "+source); return parseModel(mapper.readTree(bytes), source); }
     public AnimationClip loadAnimation(Path file) throws IOException { return parseAnimation(mapper.readTree(file.toFile()), file.toString()); }
+    public AnimationClip loadAnimation(byte[] bytes, String source) throws IOException { if (bytes.length > 2_000_000) throw new IOException("Animation file exceeds 2 MiB: "+source); return parseAnimation(mapper.readTree(bytes), source); }
     private ModelAsset parseModel(JsonNode n, String source) {
         requireObject(n,source); int version=req(n,"schemaVersion").asInt(); if(version!=1) fail(source,"schemaVersion","must be 1");
         List<ModelAsset.BoneDefinition> bones=new ArrayList<>(); for(JsonNode b: n.withArray("bones")) bones.add(new ModelAsset.BoneDefinition(reqText(b,"id",source), textOrNull(b,"parent"), vec(b.get("pivot"),Vec3.ZERO,source), quat(b.get("rotation"),Quaternion.IDENTITY,source), vec(b.get("scale"),Vec3.ONE,source)));

@@ -5,8 +5,9 @@
 | Java 21 build | PASS |
 | Paper API 1.21.11 compile | PASS |
 | PacketEvents 2.11.2 compile | PASS |
-| Paper/Purpur 1.21.11 live server | BLOCKED |
-| Java 1.21.11 client visual proof | BLOCKED |
+| Paper 1.21.11 build 132 + PacketEvents 2.11.2, single viewer | PASS |
+| Purpur | NOT RUN |
+| Java 1.21.11 vanilla BlockDisplay [capture](images/minecraft-1.21.11/showcase.png) | PASS |
 | Folia | NOT RUN |
 | Velocity | NOT RUN |
 | Geyser/Bedrock | NOT RUN |

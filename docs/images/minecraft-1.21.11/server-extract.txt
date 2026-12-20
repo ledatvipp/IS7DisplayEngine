@@ -1,0 +1,66 @@
+[23:04:23 INFO]: [bootstrap] Loading Paper 1.21.11-132-ver/1.21.11@c5eb079 (2026-05-11T11:43:09Z) for Minecraft 1.21.11
+[23:08:21 INFO]: [packetevents] Enabling packetevents v2.11.2
+[23:08:21 INFO]: [LeDatHPet] Enabling LeDatHPet v0.1.0
+[23:08:25 INFO]: Virtual instances: 0 | Virtual displays: 0
+[23:08:25 INFO]: TPS from last 1m, 5m, 15m: 19.9, 19.9, 19.9
+[23:14:38 INFO]: TPS from last 1m, 5m, 15m: 17.5, 17.4, 17.9
+[23:17:03 INFO]: TPS from last 1m, 5m, 15m: 18.7, 18.0, 18.2
+[23:18:13 ERROR]: The server has not responded for 10 seconds! Creating thread dump
+[23:18:43 ERROR]: The server has not responded for 10 seconds! Creating thread dump
+[23:18:54 INFO]: Virtual instances: 1 | Virtual displays: 190
+[23:18:54 INFO]: TPS from last 1m, 5m, 15m: 7.8, 16.2, 17.2
+[23:18:55 INFO]: [Not Secure] [Server] QA_ZERO_BLOCK
+[23:18:55 INFO]: [Not Secure] [Server] QA_ZERO_ITEM
+[23:19:37 INFO]: TPS from last 1m, 5m, 15m: 7.6, 15.0, 16.6
+[23:19:37 INFO]: Server tick times (avg/min/max) from last 5s, 10s, 1m:
+[23:19:37 INFO]: ? 1.0/0.6/2.8, 2.1/0.6/92.3, 91.1/0.6/13521.5
+[23:20:17 INFO]: Virtual instances: 1 | Virtual displays: 190
+[23:20:17 INFO]: TPS from last 1m, 5m, 15m: 19.8, 14.9, 16.8
+[23:20:17 INFO]: [Not Secure] [Server] QA_ZERO_BLOCK
+[23:20:17 INFO]: [Not Secure] [Server] QA_ZERO_ITEM
+[23:20:17 INFO]: Server tick times (avg/min/max) from last 5s, 10s, 1m:
+[23:20:17 INFO]: ? 1.0/0.5/12.2, 1.2/0.5/12.2, 2.7/0.3/391.4
+[23:20:22 INFO]: Virtual instances: 1 | Virtual displays: 154
+[23:20:31 INFO]: TPS from last 1m, 5m, 15m: 19.2, 14.9, 16.8
+[23:20:31 INFO]: Server tick times (avg/min/max) from last 5s, 10s, 1m:
+[23:20:31 INFO]: ? 0.9/0.4/4.3, 9.2/0.2/1513.4, 4.1/0.2/1513.4
+[23:21:04 INFO]: Virtual instances: 1 | Virtual displays: 154
+[23:21:04 INFO]: TPS from last 1m, 5m, 15m: 19.4, 15.0, 16.9
+[23:21:04 INFO]: [Not Secure] [Server] QA_ZERO_BLOCK
+[23:21:04 INFO]: [Not Secure] [Server] QA_ZERO_ITEM
+[23:21:05 INFO]: Server tick times (avg/min/max) from last 5s, 10s, 1m:
+[23:21:05 INFO]: ? 11.3/0.4/220.3, 6.9/0.4/220.3, 4.4/0.2/1513.4
+[23:21:06 INFO]: Virtual instances: 0 | Virtual displays: 0
+[23:21:21 INFO]: Virtual instances: 1 | Virtual displays: 89
+[23:21:26 INFO]: Virtual instances: 1 | Virtual displays: 100
+[23:21:30 INFO]: Virtual instances: 1 | Virtual displays: 70
+[23:21:35 INFO]: Virtual instances: 1 | Virtual displays: 90
+[23:21:41 INFO]: Virtual instances: 1 | Virtual displays: 84
+[23:21:49 INFO]: Virtual instances: 1 | Virtual displays: 94
+[23:21:56 INFO]: Virtual instances: 1 | Virtual displays: 105
+[23:21:59 INFO]: Virtual instances: 1 | Virtual displays: 95
+[23:22:03 INFO]: Virtual instances: 1 | Virtual displays: 96
+[23:22:09 INFO]: Virtual instances: 1 | Virtual displays: 91
+[23:22:13 INFO]: Virtual instances: 1 | Virtual displays: 94
+[23:22:18 INFO]: Virtual instances: 1 | Virtual displays: 151
+[23:22:23 INFO]: Virtual instances: 1 | Virtual displays: 94
+[23:22:26 INFO]: Virtual instances: 1 | Virtual displays: 109
+[23:22:29 INFO]: Virtual instances: 1 | Virtual displays: 97
+[23:22:32 INFO]: Virtual instances: 1 | Virtual displays: 93
+[23:22:35 INFO]: Virtual instances: 1 | Virtual displays: 94
+[23:22:38 INFO]: Virtual instances: 1 | Virtual displays: 97
+[23:22:42 INFO]: Virtual instances: 1 | Virtual displays: 76
+[23:22:45 INFO]: Virtual instances: 1 | Virtual displays: 128
+[23:22:48 INFO]: Virtual instances: 1 | Virtual displays: 99
+[23:22:51 INFO]: Virtual instances: 1 | Virtual displays: 111
+[23:23:10 INFO]: Virtual instances: 0 | Virtual displays: 0
+[23:23:14 INFO]: TPS from last 1m, 5m, 15m: 18.2, 15.4, 17.2
+[23:23:18 INFO]: [Not Secure] [Server] QA_ZERO_BLOCK
+[23:23:18 INFO]: [Not Secure] [Server] QA_ZERO_ITEM
+[23:29:07 ERROR]: The server has not responded for 10 seconds! Creating thread dump
+[23:29:10 ERROR]: The server has not responded for 17 seconds! Creating thread dump
+[23:29:15 ERROR]: The server has not responded for 22 seconds! Creating thread dump
+[23:29:29 ERROR]: The server has not responded for 36 seconds! Creating thread dump
+[23:29:34 ERROR]: The server has not responded for 41 seconds! Creating thread dump
+[06:06:50 INFO]: Virtual instances: 0 | Virtual displays: 0
+[06:06:50 INFO]: [LeDatHPet] Disabling LeDatHPet v0.1.0

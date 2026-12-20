@@ -63,15 +63,27 @@ Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → 
 
 Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở các sample `.ldpet`.
 
+### 📸 Trong Minecraft Java 1.21.11
+
+![22 pet và hai bản Thanh Long chụp trong game](docs/images/minecraft-1.21.11/showcase.png)
+
+**Xem video** · [Thanh Long 190 khối](docs/images/minecraft-1.21.11/coiled.mp4) · [Jade Classic 154 khối](docs/images/minecraft-1.21.11/classic-motion.mp4)
+
+Mỗi video dài 26 giây. Xem góc ngang, dưới bụng và cận hàm. Đầu clip 190 khối có khoảng 1,6 giây lặp hình. [Kết quả kiểm tra](IMPLEMENTATION_STATUS.md) ghi rõ giới hạn khi đo.
+
 #### 🐉 Jade Dragon · Thanh Long
+
+[Thanh Long](assets/archives/jade_dragon.ldpet) có 32 xương, 190 khối và 22 đốt thân. [Bộ 22 pet](docs/COMPANIONS.md) kèm ID để thử trong game, số khối từng mức chi tiết và hướng dẫn kiểm tra chuyển động.
+
+##### Jade Classic · phiên bản trong ảnh Studio
 
 ![Thanh Long trong Studio, góc ba phần tư](docs/images/jade-dragon-studio-iso.png)
 
-[Mở ảnh mẫu](docs/images/jade-dragon-concept-sheet.png) · [Tải model](assets/archives/jade_dragon.ldpet) · [Xem ba chuyển động trong Studio](docs/images/jade-dragon-studio.mp4)
+[Mở ảnh mẫu](docs/images/jade-dragon-concept-sheet.png) · [Tải Jade Classic](assets/archives/jade_classic.ldpet) · [Xem ba chuyển động trong Studio](docs/images/jade-dragon-studio.mp4)
 
 Thân uốn qua 17 đốt, bụng bằng sa thạch sáng, đầu có sừng phân nhánh, râu vàng và hàm chuyển động riêng. Mẫu dài khoảng **3,16 block**, cao **1,08 block** ở tư thế nghỉ. Bản chi tiết dùng 27 xương và 154 khối để giữ từng móng, răng và nhánh đuôi.
 
-Chọn **Iso** để xem toàn thân hoặc **Side** để kiểm tra đường cong. Trong danh sách Animation, chọn clip có đuôi `_idle` (lơ lửng), `_glide` (lướt) hoặc `_roar` (gầm) rồi nhấn **▶**. Video được ghi từ timeline Studio. Plugin hiện chỉ gửi tư thế nghỉ.
+Chọn **Iso** để xem toàn thân hoặc **Side** để kiểm tra đường cong. Trong danh sách Animation, chọn clip có đuôi `_idle` (lơ lửng), `_glide` (lướt) hoặc `_roar` (gầm) rồi nhấn **▶**. Video trên được ghi từ timeline Studio.
 
 ![Đường cong của thân và đuôi nhìn ngang](docs/images/jade-dragon-studio-side.png)
 
@@ -105,12 +117,14 @@ Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.
 
 ## 🛰️ Packet-only plugin
 
-Plugin yêu cầu PacketEvents 2.11.2 khi chạy. Copy JAR vào `plugins/LeDatHPet/`, đặt `.ldpet` vào `plugins/LeDatHPet/model/`, rồi dùng:
+Đặt JAR engine và PacketEvents 2.11.2 trong `plugins/`, đặt `.ldpet` vào `plugins/LeDatHPet/model/` rồi khởi động server thử nghiệm. Dùng tài khoản có quyền `ldpet.admin`. Sau khi spawn, lùi ra vài block và thay `<uuid>` bằng mã vừa nhận. Lệnh `/ldpet reload` đọc lại thư mục model.
 
 ```text
 /ldpet reload
 /ldpet list
-/ldpet spawn is7mc:emberfox
+/ldpet spawn is7mc:jade_dragon full
+/ldpet clip <uuid> glide
+/ldpet clip <uuid> roar
 /ldpet stats
 /ldpet remove <uuid>
 ```
@@ -126,7 +140,7 @@ Renderer chỉ gửi virtual spawn, metadata và destroy packet cho viewer. Sour
 CLI pack + inspect .ldpet          PASS
 ```
 
-Visual proof trên Minecraft Java 1.21.11, per-viewer LOD, packet ordering live, performance B0–B8, Folia, Purpur, Geyser và Bedrock hiện `BLOCKED` hoặc `NOT RUN` do môi trường chưa có server/client staging. Không coi compile là bằng chứng rendering.
+Đã kiểm tra BlockDisplay trên Paper 1.21.11 build 132, PacketEvents 2.11.2 và một client Java vanilla. Chưa thử tự đổi LOD theo khoảng cách, tải B0–B8, Folia, Purpur, Geyser và Bedrock.
 
 ## 📚 Tài liệu
 

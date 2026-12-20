@@ -1,5 +1,12 @@
 dependencies { implementation project(':engine-core'); compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'; compileOnly 'com.github.retrooper:packetevents-api:2.11.2' }
 java { withSourcesJar() }
-jar { archiveBaseName = 'IS7DisplayEngine' }
+jar {
+    archiveBaseName = 'IS7DisplayEngine'
+    // Paper only loads the plugin jar. Package core, API and Jackson here.
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', '**/module-info.class'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
 processResources { filesMatching('plugin.yml') { expand(version: project.version) } }
 

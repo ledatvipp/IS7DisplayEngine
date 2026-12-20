@@ -1,8 +1,29 @@
 # IMPLEMENTATION STATUS — LeDatHPet V2
 
-> Cập nhật 2026-12-20. AGENTS.md và plan.md V2 đã được đọc đầy đủ. Đây là báo cáo của bản tích hợp đang phát triển.
+> Cập nhật 2026-12-21. AGENTS.md và plan.md V2 đã được đọc đầy đủ. Đây là báo cáo của bản tích hợp đang phát triển.
 
-## Jade Dragon · 2026-12-20
+## Animation trong game và bộ pet · 2026-12-20
+
+Đã dựng thêm 22 mẫu riêng ngoài Jade Dragon và 19 mẫu có sẵn trong workspace. Paper 1.21.11 build 132 và PacketEvents 2.11.2 chạy trên loopback. Lần thử đầu **FAIL** ở client, dù server đếm được 190 ID ảo. Đã sửa kiểu tham số từ `Object` sang `PacketWrapper<?>` để chọn hàm mã hóa gói của PacketEvents. Đã sửa thêm trạng thái mặc định của bone_block và ochre_froglight sau khi client thiếu sừng, móng và mắt.
+
+`node studio/tools/check-display-motion.mjs` mô phỏng nội suy giữa hai đích cách nhau hai tick. Kiểm tra kết nối bản đầy đủ và nhóm base ở hai đầu cùng ba thời điểm giữa mỗi khoảng. **PASS** cho 22 pet × 390 mẫu, Jade Dragon 190 khối × 370 mẫu và bản 154 khối × 390 mẫu. Hai khoảng liên tiếp có chung một điểm biên. Mô phỏng chưa tính độ trễ mạng và sai số làm tròn của client.
+
+### Minecraft Java 1.21.11 · 20–21/12/2026
+
+- **PASS** · `.\gradlew.bat --offline test :engine-paper:build :engine-tools:installDist --max-workers=1` với JDK 21, 9 test core. JAR SHA-256 bên dưới.
+- **PASS** · [24 mẫu chụp trong game](docs/images/minecraft-1.21.11/showcase.png). Một client vanilla trên máy thử, lần lượt từng mẫu full. Mỗi pet mới có ba clip và 70–151 khối. Các loài cùng nhóm dùng chung cấu trúc xương. Chỉ xác nhận hình tĩnh trong game cho 22 pet mới.
+- **PASS** · [Thanh Long 190 khối](docs/images/minecraft-1.21.11/coiled.mp4) · [Jade Classic 154 khối](docs/images/minecraft-1.21.11/classic-motion.mp4). Không thấy đốt thân tách rời trong các khung hình đã xem. Chưa loại trừ khe ở mép ngoài, góc khuất hoặc khi mạng trễ.
+- **PASS** · [Kết quả mô phỏng](docs/images/minecraft-1.21.11/motion.txt) theo thứ tự ID, số xương, full, base, số clip, mẫu trong clip, mẫu đổi clip. Mỗi rồng thêm 480 mẫu từ 6 hướng đổi clip × 4 thời điểm × 4 khoảng × 5 mẫu. [Cách chạy](docs/COMPANIONS.md).
+- **PASS** · [Trích log server](docs/images/minecraft-1.21.11/server-extract.txt). Chạy hai lệnh dưới đây khi có rồng ảo. Xóa các mẫu xong còn 0 instance và 0 display ảo.
+- **FAIL** · Độ mượt liên tục suốt bản quay 190 khối. Mỗi file 1280×720, 780 frame trong 26 giây. Kiểm tra bản ghi gốc bằng `ffmpeg -i video.mp4 -vf scale=320:-1 -f framemd5 frames.txt`. Từ frame 23 có 48 frame liên tiếp trùng nhau. Classic có 780 frame liên tiếp khác nhau. Không suy ra FPS thật từ tốc độ mã hóa. TPS trung bình một phút sau hai lần quay là 19,8 và 19,4. Đã gặp timeout và cảnh báo watchdog trên máy thử, kể cả khi nạp client. Chưa xác định nguyên nhân từng lần khựng.
+- **NOT RUN** · Benchmark B0–B8, nhiều người xem, tự đổi LOD, theo chân người chơi và so từng khung với Studio.
+
+```text
+execute unless entity @e[type=minecraft:block_display] run say QA_ZERO_BLOCK
+execute unless entity @e[type=minecraft:item_display] run say QA_ZERO_ITEM
+```
+
+## Lịch sử · Jade Dragon 154 khối trước khi đổi ID thành jade_classic
 
 Mục tiêu theo ảnh mẫu — dài khoảng 3 block, đầu lớn, sừng phân nhánh, ngực hạ thấp, lưng uốn chữ S, bốn chân có móng, quạt đuôi vàng. Dùng tám vật liệu trong ảnh, dưới 180 khối. Kiểm tra phần thân và bụng nối sát qua idle, glide, roar, so sánh các góc Studio, kiểm tra ZIP bằng CLI và xác minh phép xoay quanh tâm BlockDisplay. Kiểm tra client riêng phụ thuộc máy chủ staging.
 
@@ -29,18 +50,18 @@ Video ghi 156 khung từ timeline Studio ở bước 50 ms, 1330 × 696, phát 2
 
 | Phase | Status | Evidence |
 |---|---|---|
-| 0 Foundation | PARTIAL | Java 21, Gradle, Paper API, PacketEvents compile. Real staging server/client unavailable. |
-| 1 Integrated packet slice | PARTIAL | `.ldpet` ZIP reader/writer, security test, PacketEvents packet renderer compile, Studio export/build. Live client and zero-world-entity proof BLOCKED. |
-| 2 Animation/polished pet | PARTIAL | Core clip tests, concept-first Sky Dragon, Jade Dragon and Ember Fox archives. Studio imports bone hierarchies, reads array/object transforms, renders the cohesive overlap pass with bundled vanilla 1.21.11 block textures, plays embedded clips and writes basic rotation keyframes. Full mixer/state machine and live animation proof NOT RUN. |
+| 0 Foundation | PARTIAL | Paper 132, Java 21, PacketEvents 2.11.2. |
+| 1 Integrated packet slice | PARTIAL | Virtual blocks and zero real displays verified. Studio calibration export through live client pending. |
+| 2 Animation/polished pet | PARTIAL | Jade playback and crossfade verified. Full state machine pending. |
 | 3 Authoring/reload | PARTIAL | CLI pack/inspect/validate, Studio export, plugin transactional-safe archive read path started. Full invalid-reload regression and SDK atomic ops NOT RUN. |
-| 4 Scale/LOD | NOT STARTED | No per-viewer LOD, visibility culling, dirty metadata or B0–B8 benchmark. |
-| 5 Compatibility | NOT STARTED | No live Paper/Purpur/Folia/Velocity/Geyser/Bedrock matrix. |
-| 6 Release | NOT STARTED | No release bundle or final visual acceptance. |
+| 4 Scale/LOD | PARTIAL | Manual base/full and dirty transforms. Culling and benchmarks pending. |
+| 5 Compatibility | PARTIAL | One Paper + Java client pair only. |
+| 6 Release | PARTIAL | Local test bundle with plugin and 24 assets. Full release pending. |
 
 ## Verified commands
 
 ```text
-:engine-core:test                 PASS (6 tests)
+:engine-core:test                 PASS (9 tests)
 :engine-paper:compileJava         PASS
 :npm run build --prefix studio    PASS
 CLI pack articulated_arm          PASS
@@ -51,7 +72,7 @@ CLI validate jade_dragon.ldpet      PASS
 Studio browser smoke import/key/export PASS
 ```
 
-Plugin JAR `engine-paper/build/libs/IS7DisplayEngine-0.1.0.jar` SHA-256 `F60A28EAD92C169FB0BF607BA553B1984C1C497D94209852CD276DF802F4AC52`.
+Plugin JAR `engine-paper/build/libs/IS7DisplayEngine-0.1.0.jar` SHA-256 `6548DE94FD6823F7D56253C873E03B78FBAC3D0322B9B50318849A2116ADC07F`.
 
 The archive inspection output verified `manifest.json`, `model.json`, model id `is7mc:emberfox`, and deterministic content hash `5211a8603a0555f7115556c93b1845b1fcf7157e242c2fc8f9a61868a37df012` for the current generated sample.
 
@@ -66,9 +87,9 @@ The archive inspection output verified `manifest.json`, `model.json`, model id `
 
 ## Blockers and risks
 
-1. No isolated Paper/Purpur 1.21.11 server and client pair was identified for this project. Live packet behavior and visual correctness remain BLOCKED.
-2. PacketEvents is compile-tested only. Runtime plugin wiring, protocol serializer behavior and client compatibility need a real server.
-3. The renderer sends static bind-pose metadata at spawn. Per-viewer LOD and animation pose packets are pending.
+1. Single viewer, local staging only.
+2. ItemDisplay and interoperability with other packet plugins remain unverified.
+3. Motion runs at a fixed root. Automatic LOD and packet budgets remain pending.
 4. Studio has a working editable primitive scene, bone hierarchy, transform gizmo, import/export path and basic rotation keyframes. Undo/redo, LOD inspector, item preview and multi-angle evidence are incomplete.
 5. `manifest.json` structure is validated for required presence and archive safety. Strict manifest capability migration and content cache invalidation are still pending.
 6. `AGENTS.md` is user-provided working instruction and remains uncommitted. `plan.md` is user-modified V2 input and is preserved.
@@ -87,4 +108,4 @@ npm run build --prefix studio
 
 ## Next verified milestone
 
-Obtain an isolated Paper/Purpur 1.21.11 server with PacketEvents 2.11.2 and one Java client. Copy the Studio-exported `.ldpet` without rebuilding the JAR, spawn it, capture screenshots/video, inspect `/summon` entity count for zero render entities, and then implement LOD/dirty updates from measured packet traces.
+Repeat with Studio calibration export and multiple clients. Measure client frame times, packet rates and server tick percentiles under controlled load.

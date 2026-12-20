@@ -40,8 +40,8 @@ for(const name of Object.keys(data).filter(n=>n.startsWith('animations/'))){
       if(frame===0)bounds.union(new Box3(new Vector3(-.5,-.5,-.5),new Vector3(.5,.5,.5)).applyMatrix4(world));
       return [p.id,unit.clone().applyMatrix4(world)];
     }));
-    // Test the two continuous strips separately: a crest cannot bridge a broken vertebra.
-    for(const strip of ['belly','scale'])for(let i=1;i<17;i++){
+    // Test all three continuous strips separately: a crest cannot bridge a broken vertebra.
+    for(const strip of ['belly','scale','ridge'])for(let i=1;i<22;i++){
       assert(boxes.get('spine_'+(i-1)+'_'+strip).intersectsOBB(boxes.get('spine_'+i+'_'+strip)),clip.id+' '+frame+' '+strip+' '+i);
     }
     for(const group of [base,parts]){
