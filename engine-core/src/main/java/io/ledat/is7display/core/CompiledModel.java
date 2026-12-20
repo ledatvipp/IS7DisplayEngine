@@ -25,4 +25,25 @@ public final class CompiledModel {
     public ModelAsset asset(){return asset;} public List<ModelAsset.BoneDefinition> bones(){return bones;} public List<ModelPart> parts(){return parts;} public int boneIndex(String id){ Integer i=boneIndex.get(id); if(i==null) throw new IllegalArgumentException("Unknown bone: "+id); return i; }
     public Pose evaluate(Map<String, Transform> overrides) { Mat4[] world=new Mat4[bones.size()]; for(int i=0;i<bones.size();i++){ var b=bones.get(i); Transform local=overrides.getOrDefault(b.id(),new Transform(b.pivot(),b.rotation(),b.scale())); Mat4 parent=b.parent()==null?Mat4.identity():world[boneIndex(b.parent())]; world[i]=parent.multiply(Mat4.from(local)); } return new Pose(world); }
     public record Pose(Mat4[] bones) { public Mat4 bone(int i){return bones[i];} }
+
+    /** Block displays use corner coordinates. Carry the rig rotation independently
+     * of leaf scale. Rotated children of non-uniform bones can shear and are unsupported. */
+    public List<Transform> bindDisplays() {
+        Pose pose = evaluate(Map.of());
+        Quaternion[] rotations = new Quaternion[bones.size()];
+        for (int i = 0; i < bones.size(); i++) {
+            var bone = bones.get(i);
+            var parent = bone.parent() == null ? Quaternion.IDENTITY : rotations[boneIndex(bone.parent())];
+            rotations[i] = parent.multiply(bone.rotation());
+        }
+        List<Transform> result = new ArrayList<>(parts.size());
+        for (var part : parts) {
+            int index = boneIndex(part.bone());
+            var world = pose.bone(index).multiply(Mat4.from(new Transform(part.translation(), part.rotation(), part.scale())));
+            boolean centered = part.type() == ModelPart.PartType.BLOCK && part.origin() == ModelPart.Origin.CENTER;
+            var offset = centered ? new Vec3(-.5, -.5, -.5) : Vec3.ZERO;
+            result.add(new Transform(world.transformPoint(offset), rotations[index].multiply(part.rotation()), world.axisLengths()));
+        }
+        return List.copyOf(result);
+    }
 }

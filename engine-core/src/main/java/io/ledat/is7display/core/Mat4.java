@@ -13,5 +13,7 @@ public final class Mat4 {
     public Mat4 multiply(Mat4 b) { double[] r=new double[16]; for(int row=0;row<4;row++) for(int col=0;col<4;col++) { double s=0; for(int k=0;k<4;k++) s+=m[row*4+k]*b.m[k*4+col]; r[row*4+col]=s; } return new Mat4(r); }
     public Vec3 transformPoint(Vec3 v) { return new Vec3(m[0]*v.x()+m[1]*v.y()+m[2]*v.z()+m[3], m[4]*v.x()+m[5]*v.y()+m[6]*v.z()+m[7], m[8]*v.x()+m[9]*v.y()+m[10]*v.z()+m[11]); }
     public double[] values() { return m.clone(); }
+    Vec3 axisLengths() { return new Vec3(axisLength(0), axisLength(1), axisLength(2)); }
+    private double axisLength(int i) { return Math.hypot(m[i], Math.hypot(m[i+4], m[i+8])); }
     public static Mat4 from(Transform t) { return translation(t.translation()).multiply(rotation(t.rotation())).multiply(scale(t.scale())); }
 }

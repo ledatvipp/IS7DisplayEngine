@@ -43,7 +43,7 @@ manifest.json
 model.json
 ```
 
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\jade_dragon.ldpet
+Tải mẫu [Jade Dragon](assets/archives/jade_dragon.ldpet), [Sky Dragon](assets/archives/sky_dragon.ldpet) hoặc [Ember Fox](assets/archives/emberfox.ldpet). Chọn **Mở asset** trong Studio rồi chọn file `.ldpet`.
 
 ```powershell
 .\gradlew.bat :engine-tools:installDist
@@ -63,21 +63,25 @@ Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → 
 
 Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở các sample `.ldpet`.
 
-#### Concept trước khi dựng model
+#### 🐉 Jade Dragon · Thanh Long
+
+![Thanh Long trong Studio, góc ba phần tư](docs/images/jade-dragon-studio-iso.png)
+
+[Mở ảnh mẫu](docs/images/jade-dragon-concept-sheet.png) · [Tải model](assets/archives/jade_dragon.ldpet) · [Xem ba chuyển động trong Studio](docs/images/jade-dragon-studio.mp4)
+
+Thân uốn qua 17 đốt, bụng bằng sa thạch sáng, đầu có sừng phân nhánh, râu vàng và hàm chuyển động riêng. Mẫu dài khoảng **3,16 block**, cao **1,08 block** ở tư thế nghỉ. Bản chi tiết dùng 27 xương và 154 khối để giữ từng móng, răng và nhánh đuôi.
+
+Chọn **Iso** để xem toàn thân hoặc **Side** để kiểm tra đường cong. Trong danh sách Animation, chọn clip có đuôi `_idle` (lơ lửng), `_glide` (lướt) hoặc `_roar` (gầm) rồi nhấn **▶**. Video được ghi từ timeline Studio. Plugin hiện chỉ gửi tư thế nghỉ.
+
+![Đường cong của thân và đuôi nhìn ngang](docs/images/jade-dragon-studio-side.png)
+
+[Chính diện](docs/images/jade-dragon-studio-front.png) · [Phía sau](docs/images/jade-dragon-studio-rear.png) · [Từ trên](docs/images/jade-dragon-studio-top.png) · [Dưới bụng](docs/images/jade-dragon-studio-bottom.png) · [Giao diện Studio](docs/images/jade-dragon-studio-editor.png)
+
+#### Concept trước khi dựng Sky Dragon
 
 Sky Dragon được bắt đầu bằng một ảnh concept để khóa silhouette. Các điểm nối bắt buộc phải chồng mép gồm cổ → đầu, vai → cánh, thân → chân và thân → đuôi. Quả cầu sáng là hiệu ứng bay quanh pet, không phải bộ phận cơ thể.
 
 ![Concept Sky Dragon liền khối](docs/images/sky-dragon-concept.png)
-
-#### Jade Dragon block-display sample
-
-![Jade Dragon concept sheet](docs/images/jade-dragon-concept-sheet.png)
-
-Jade Dragon được dựng theo sheet tham chiếu với thân rồng nhiều đốt, đầu sừng và râu, bốn chân, bụng sáng, đuôi vàng và palette vanilla emerald, green concrete, oxidized copper, smooth sandstone, gold, bone, black concrete và ochre froglight. Archive có 29 bones, 116 parts và hai clip idle/glide.
-
-| Jade Dragon trong Studio | Jade Dragon side view |
-|---|---|
-| ![Jade Dragon Iso](docs/images/jade-dragon-studio-iso.png) | ![Jade Dragon side](docs/images/jade-dragon-studio-side.png) |
 
 #### Kết quả Studio sau khi bám concept
 

@@ -8,4 +8,4 @@
 - Display entity world location is re-anchored from the instance root. The root is not also encoded as entity yaw.
 - Quaternions are `[x,y,z,w]`, normalized on input, and interpolated with shortest-path slerp.
 
-The Paper adapter currently decomposes the resulting matrix through JOML before writing Bukkit `Transformation`. Non-uniform scale on parent bones can produce shear. Keep bone scales uniform and use non-uniform scale on leaf parts until a dedicated affine decomposition test exists.
+For the static packet baseline, `CompiledModel.bindDisplays()` combines parent and part quaternions, obtains scale from the lengths of the three transformed axes and maps the block origin through the full matrix. The Paper adapter writes that rotation on the left and identity on the right. A corner-origin block keeps its local zero. Studio offsets corner-origin box vertices by half a unit before scaling. Keep bone scales uniform and use non-uniform scale on leaf parts. Rotated children of non-uniform bones can produce shear, which this conversion cannot represent.

@@ -1,3 +1,3 @@
 # Animation
 
-Animation JSON dùng `schemaVersion: 1`, seconds, absolute local channel values, loop flag, tracks và typed events. Core dùng shortest-path quaternion slerp và deterministic clip clock. Packet renderer hiện đang gửi bind pose metadata mỗi update. Full mixer/state machine/procedural layers là phase 2+ và chưa được claim hoàn tất.
+Animation JSON dùng `schemaVersion: 1`, thời gian theo giây và giá trị tuyệt đối trong hệ tọa độ của xương cha. Core nội suy quaternion theo cung ngắn nhất. Studio phát các clip nhúng trong archive. Renderer hiện gửi tư thế nghỉ khi tạo model. Phát clip qua packet, trộn clip và chuyển trạng thái trong game vẫn chưa hoàn tất.

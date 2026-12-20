@@ -6,6 +6,25 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TransformTest {
+    @Test void displayCornersMatchStudioAfterParentAndPartRotations() {
+        var root = new ModelAsset.BoneDefinition("root", null, new Vec3(2,3,4), new Quaternion(0,1,0,1), new Vec3(2,2,2));
+        var neck = new ModelAsset.BoneDefinition("neck","root",new Vec3(0,.4,-.3),new Quaternion(1,0,0,2),Vec3.ONE);
+        for (var origin : ModelPart.Origin.values()) {
+            var part = new ModelPart("scale","neck",ModelPart.PartType.BLOCK,"minecraft:emerald_block",null,
+                new Vec3(.1,.2,.3),new Quaternion(0,0,1,3),new Vec3(.2,.3,.35),origin,"base");
+            var model = new CompiledModel(new ModelAsset(1,"dragon","Dragon","block","engine_y_up_z_forward",
+                List.of(neck,root),List.of(part),List.of()));
+            var display = Mat4.from(model.bindDisplays().getFirst());
+            var studio = model.evaluate(Map.of()).bone(model.boneIndex("neck"))
+                .multiply(Mat4.from(new Transform(part.translation(),part.rotation(),part.scale())));
+            for (int i=0;i<8;i++) {
+                var corner = new Vec3(i&1,(i>>1)&1,(i>>2)&1);
+                var local = origin == ModelPart.Origin.CENTER ? corner.subtract(new Vec3(.5,.5,.5)) : corner;
+                var delta = display.transformPoint(corner).subtract(studio.transformPoint(local));
+                assertEquals(0,Math.abs(delta.x())+Math.abs(delta.y())+Math.abs(delta.z()),1e-9);
+            }
+        }
+    }
     @Test void parentRotationMovesChild() {
         var root = new ModelAsset.BoneDefinition("root", null, Vec3.ZERO, Quaternion.IDENTITY, Vec3.ONE);
         var child = new ModelAsset.BoneDefinition("child", "root", new Vec3(0, 0, 1), Quaternion.IDENTITY, Vec3.ONE);
