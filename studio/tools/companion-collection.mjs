@@ -17,7 +17,24 @@ const ink='black_concrete',snow='white_concrete',bone='bone_block',sand='smooth_
   orange='orange_concrete',pink='pink_concrete',red='red_concrete',ice='packed_ice',cyan='cyan_concrete',
   amber='yellow_concrete',bark='brown_concrete',plum='purple_concrete',lime='lime_concrete';
 
+// Seconds per stride, lift, forward travel, pitch, roll, signature gesture.
+// Motion is relative to a planted rest position so all clips can blend locally.
+const movement={
+  sun_tiger:[1.6,6,10,8,4,'pounce'],cloud_leopard:[2.2,2,6,3,7,'stalk'],
+  bamboo_panda:[2.8,3,1,3,13,'munch'],maple_raccoon:[1.8,3,4,6,7,'reach'],
+  moon_hare:[1.2,16,6,14,1,'leap'],storm_ram:[1.4,4,8,8,4,'charge'],
+  autumn_stag:[2,9,7,8,2,'bow'],ember_squirrel:[1,7,4,10,7,'nibble'],
+  sapphire_macaw:[1.6,6,3,5,10,'bank'],frost_puffin:[1.2,4,2,8,15,'dive'],
+  dawn_flamingo:[2.8,2,2,3,3,'balance'],royal_peacock:[3,2,1,3,5,'display'],
+  citrine_hummingbird:[.8,3,7,10,6,'dart'],lunar_moth:[2.6,8,2,6,16,'flutter'],
+  garnet_bat:[1.4,7,5,9,20,'swoop'],aurora_orca:[2.4,7,5,12,3,'breach'],
+  glacier_narwhal:[3,4,3,7,9,'spiral'],coral_axolotl:[1.8,2,3,4,8,'paddle'],
+  eclipse_ray:[3.2,6,4,8,11,'surf'],sawtooth_shark:[1.6,1,7,3,5,'slash'],
+  lotus_betta:[2.2,4,2,5,8,'flare'],lantern_angler:[2.8,2,2,4,4,'snap'],
+  snow_postman:[1.6,4,2,4,15,'wave'],winter_monarch:[2.4,10,7,12,4,'rear']
+};
 function rig(id,displayName){
+  const [period,lift,travel,pitch,roll,act]=movement[id];
   const bones=[],parts=[],motions=new Map();
   function joint(name,parent,pivot,angles=[0,0,0],motion){
     bones.push({id:name,parent,pivot:blocks(pivot),rotation:rotate(...angles).toArray(),scale:[1,1,1]});
@@ -48,11 +65,17 @@ function rig(id,displayName){
     const tracks=[];
     for(const b of bones){
       const root=b.id==='root';
+      const grounded=['pounce','stalk','munch','reach','leap','charge','bow','nibble','wave','rear'].includes(act);
+      if(label==='idle'&&grounded&&/^(root|body|fore_|hind_|shin_|foot_)/.test(b.id))continue;
       if(!root&&!motions.has(b.id))continue;
       const keys=Array.from({length:25},(_,i)=>{
         const t=Math.PI*2*i/24, pulse=Math.sin(t/2)**4;
         const wave=(phase=0)=>strength*(Math.sin(t-phase)+Math.sin(phase));
-        const value=root?[0,(action?6*pulse:2.6*Math.sin(t)),0].map(n=>n/100):
+        const jump=act==='leap'||act==='pounce'||act==='breach';
+        const recoil=pulse*(1-1.8*Math.sin(t)), step=(1-Math.cos(t))/2;
+        const y=action?(jump?26:act==='rear'?19:act==='dive'?-12:4)*pulse:
+          label==='idle'?1.5*Math.sin(t):lift*step;
+        const value=root?[0,y,action?travel*recoil:label==='idle'?0:travel*Math.sin(t)].map(n=>n/100):
           new Quaternion(...b.rotation).multiply(rotate(...motions.get(b.id)(wave,action?pulse:0,t))).normalize().toArray();
         return {t:durationSeconds*i/24,value};
       });
@@ -61,7 +84,9 @@ function rig(id,displayName){
     return {schemaVersion:1,id:'is7mc:'+id+'_'+label,durationSeconds,loop:!action,tracks,events:[]};
   }
   function finish(){
-    const clips=[clip('idle',3.6,.32),clip('glide',2.4,1),clip('roar',1.8,.56)];
+    for(const part of parts)if(/_(catch|pupil|nostril|lower|tuft|tongue|claw\d|stem|inner|boot|cuff|quill_trim|crown\d)$/.test(part.id))
+      part.lodGroup='detail';
+    const clips=[clip('idle',3+period*.5,.24),clip('glide',period,1),clip('roar',1.2+period*.5,.56)];
     const model={schemaVersion:1,id:'is7mc:'+id,displayName,units:'block',basis:'engine_y_up_z_forward',
       bones,parts,animations:clips.map(c=>c.id)};
     assert.equal(new Set(parts.map(p=>p.id)).size,parts.length,id);
@@ -75,7 +100,20 @@ function rig(id,displayName){
     console.log(id,bones.length,parts.length);
   }
   const root=joint('root',undefined,[0,0,0]);
-  const body=joint('body',root,[0,60,0],[],(w,p)=>[2*w()-6*p,0,2*w(.5)]);
+  const body=joint('body',root,[0,act==='balance'?91:act==='bow'||act==='rear'?78:60,0],[],(w,p,t)=>{
+    const turn=Math.sin(t)*p;
+    const pose={
+      pounce:[-18*turn,0,0],stalk:[12*p,21*turn,0],munch:[-9*p,0,3*p],
+      reach:[-22*p,14*p,0],leap:[-30*turn,0,0],charge:[22*p,0,0],
+      bow:[17*p,0,0],nibble:[-9*p,0,7*turn],bank:[-8*p,21*p,33*p],
+      dive:[41*p,0,0],balance:[0,13*p,-10*p],display:[-8*p,30*turn,0],
+      dart:[26*p,0,8*turn],flutter:[-12*p,29*turn,18*p],swoop:[31*turn,15*p,-38*p],
+      breach:[-48*turn,0,21*p],spiral:[-17*p,9*turn,55*p],paddle:[-4*p,26*turn,9*p],
+      surf:[-12*p,10*p,39*turn],slash:[0,54*turn,0],flare:[0,49*p,15*turn],
+      snap:[-17*turn,0,0],wave:[-8*p,12*p,9*p],rear:[-38*p,0,0]
+    }[act];
+    return [pitch*w()+pose[0],pose[1],roll*w(.2)+pose[2]];
+  });
   return {body,joint,box,beam,eyes,finish};
 }
 
@@ -96,40 +134,60 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
   const tiger=id==='sun_tiger', leopard=id==='cloud_leopard', bear=id==='bamboo_panda',
     mask=id==='maple_raccoon', rabbit=id==='moon_hare', ram=id==='storm_ram',
     deer=id==='autumn_stag', squirrel=id==='ember_squirrel';
-  const short=rabbit||bear||squirrel, z=short?16:23, w=36*build, h=deer?15:0;
-  box(body,'ribs',fur,[0,0,0],[w,34*build,z*2+15]);
-  box(body,'rump',fur,[0,-1,-z],[w+2,33,23],[7]);
-  box(body,'chest',fur,[0,1,z],[w+1,37,22],[-7]);
-  box(body,'bib',belly,[0,-3,z+10],[w*.67,29,10],[-10]);
-  box(body,'belly',belly,[0,-14,1],[w*.78,11,z*2+6]);
-  const neck=joint('neck',body,[0,9,z+3],[],(a,p)=>[3*a()-9*p,4*a(),0]);
-  beam(neck,'ruff',fur,[0,0,0],[0,12+h,9],w*.8,23);
-  beam(neck,'throat',belly,[0,-4,9],[0,9+h,16],w*.57,11);
-  const head=joint('head',neck,[0,14+h,11],[],(a,p)=>[4*a(.4)-8*p,9*a(.6),3*a()]);
-  box(head,'cranium',fur,[0,2,5],[39,31,30]);
-  box(head,'chin',belly,[0,-10,9],[32,9,24]);
-  const snout=deer||ram?14:short?6:10;
-  box(head,'muzzle',belly,[0,-5,18+snout/2],[20,11,snout+4]);
+  // Rump length, rib width, shoulder height, neck pitch, head and muzzle proportions.
+  const [z,w,depth,rise,reach,face,chin,headPitch]={
+    sun_tiger:[32,44,39,5,20,43,13,0],
+    cloud_leopard:[39,30,25,1,23,32,9,-6],
+    bamboo_panda:[15,55,56,27,9,51,5,2],
+    maple_raccoon:[22,32,27,5,19,34,15,10],
+    moon_hare:[13,32,40,22,12,32,4,0],
+    storm_ram:[27,49,47,12,20,33,15,17],
+    autumn_stag:[30,30,32,41,14,25,21,16],
+    ember_squirrel:[10,26,45,24,6,30,6,0]
+  }[id];
+  const short=rabbit||bear||squirrel, h=rise;
+  box(body,'ribs',fur,[0,0,0],[w,depth,2*z+10]);
+  box(body,'rump',fur,[0,leopard?3:0,-z],[w*(rabbit?1.28:.97),depth*.94,24],[8]);
+  box(body,'chest',fur,[0,1,z],[w*(tiger?1.12:.94),depth+3,23],[-7]);
+  box(body,'bib',belly,[0,-3,z+10],[w*.64,depth*.83,10],[-10]);
+  box(body,'belly',belly,[0,-depth*.39,1],[w*.76,depth*.35,z*2+6]);
+  const neck=joint('neck',body,[0,depth*.23,z+3],[],(a,p)=>[3*a()+(ram?35:deer?26:mask?18:-9)*p,4*a(),0]);
+  beam(neck,'ruff',fur,[0,0,0],[0,rise,reach],w*.75,depth*.6);
+  beam(neck,'throat',belly,[0,-4,6],[0,rise-5,reach+5],w*.53,11);
+  const head=joint('head',neck,[0,rise,reach],[headPitch],(a,p,t)=>[
+    (bear||squirrel?11*Math.sin(4*t)*p:0)+4*a(.4)-8*p,(mask?21:9)*a(.6),3*a()]);
+  box(head,'cranium',fur,[0,2,5],[face,bear?39:leopard?24:30,30]);
+  box(head,'chin',belly,[0,-10,9],[face*.82,9,24]);
+  const snout=chin;
+  box(head,'muzzle',belly,[0,-5,18+snout/2],[face*(mask?.35:.54),11,snout+4]);
   box(head,'nose',rabbit?pink:ink,[0,-2,20+snout],[9,6,4]);
   box(head,'nose_glint',silver,[1,-1,22.1+snout],[4,1,1],[],true);
   const jaw=joint('jaw',head,[0,-9,13],[],(a,p)=>[3+2*a()+22*p]);
-  box(jaw,'lip',mark,[0,-1,6+snout/2],[16,5,10+snout]);
-  box(jaw,'tongue',pink,[0,1,9+snout/2],[11,2,6+snout],[],true);
-  eyes(head,11,4,21,6,iris);
+  box(jaw,'lip',belly,[0,-1,4+snout/2],[face*.46,5,9+snout]);
+  if(tiger||leopard)box(jaw,'tongue',pink,[0,1,5+snout/2],[11,2,6+snout],[],true);
+  if(tiger){
+    for(let i=0;i<6;i++)box(body,'saddle'+i,ink,[0,depth*.49,(i-2.5)*10],[w-i%3*7,2,4],[0,i%2?8:-7],true);
+  }
+  if(leopard||mask)for(let i=0;i<7;i++)
+    box(body,'rosette'+i,mark,[i%2?6:-6,depth*.49,(i-3)*z*.26],[7,2,6],[0,i*31],true);
+  eyes(head,face*.27,4,21,bear||rabbit?8:deer?5:6,iris);
   for(const s of sides){
-    const tag=left(s), ear=joint('ear_'+tag,head,[s*13,14,0],[],(a,p)=>[6*a(.5),0,s*(6*a()+14*p)]);
-    const height=rabbit?37:bear?9:deer?13:14;
+    const tag=left(s), ear=joint('ear_'+tag,head,[s*face*.33,leopard?11:14,0],[],(a,p)=>[6*a(.5)+(rabbit?37:0)*p,0,s*(6*a()+14*p)]);
+    const height=rabbit?40:bear?9:deer?13:leopard||tiger?5:squirrel?19:10;
     const tip=[s*(deer?17:5),height,-5];
     beam(ear,'outer',bear?ink:fur,[0,0,0],tip,12,10);
     beam(ear,'inner',rabbit?pink:mark,[0,1,4],[tip[0],height-2,0],7,4,'detail');
     box(ear,'tuft',bear||mask?ink:fur,tip,[9,6,8],[0,0,s*-15]);
-    box(head,tag+'_cheek',belly,[s*16,-6,14],[10,10,13],[0,s*18,s*10]);
-    box(head,tag+'_brow',bear?ink:mark,[s*12,10,19],[13,4,5],[0,0,s*12]);
+    box(head,tag+'_cheek',belly,[s*face*.4,-6,14],[10,10,13],[0,s*18,s*10]);
+    if(!rabbit&&!bear&&!squirrel)box(head,tag+'_brow',mark,[s*face*.29,10,19],[13,4,5],[0,0,s*12]);
+    if(tiger||leopard)box(head,tag+'_jowl',belly,[s*6,-6,17+snout],[13,10,10],[0,0,s*9]);
+    if(bear)box(head,tag+'_ear_round',ink,[s*19,19,0],[15,14,12],[0,0,s*16]);
+    if(mask)beam(head,tag+'_bandit',ink,[s*5,3,18],[s*17,6,13],10,8);
     if(mask||bear)box(head,tag+'_mask',ink,[s*11,4,19],[17,14,3.7],[0,0,s*18]);
     if(rabbit||squirrel)box(head,tag+'_incisor',bone,[s*2,-10,21+snout],[3.6,6,3]);
     else if(!bear&&!deer&&!ram)box(head,tag+'_fang',bone,[s*7,-11,17+snout],[3,8,3]);
     if(tiger||leopard||mask||squirrel||rabbit)for(let k=0;k<3;k++)
-      beam(head,tag+'_whisker'+k,bone,[s*10,-4-k*2,18+snout/2],[s*27,1-k*6,15],.9,.9,true);
+      beam(head,tag+'_whisker'+k,bone,[s*(mask?4:10),-4-k*2,18+snout/2],[s*27,1-k*6,15],.9,.9,true);
     if(deer){
       const points=[[9,12,-5],[12,28,-10],[23,40,-13],[28,54,-19]];
       for(let k=1;k<4;k++){
@@ -137,7 +195,7 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
         beam(head,tag+'_antler'+k,k===3?gold:sand,[s*a,b,c],[s*x,y,z],7-k);
         beam(head,tag+'_tine'+k,gold,[s*x,y-1,z],[s*(x-5),y+10,z+4],4);
       }
-      for(let k=0;k<4;k++)box(head,tag+'_freckle'+k,bone,[s*19.4,8-k*4,10-k*4],[2,3,3],[],true);
+      for(let k=0;k<4;k++)box(head,tag+'_freckle'+k,bone,[s*12.4,8-k*4,10-k*4],[2,3,3],[],true);
     }
     if(ram){
       for(let k=0;k<9;k++){
@@ -154,29 +212,53 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
       if(leopard||deer)box(body,tag+'_spot'+i,coat,[s*w*.49,-5+(i%3)*2,zz+2],[3,3,3],[],true);
     }
     for(const front of [true,false]){
-      const stride=(front?1:-1)*s;
-      const leg=joint((front?'fore_':'hind_')+tag,body,[s*w*.36,-6,front?z:-z],[],
-        (a,p)=>[stride*(short?14:23)*a()+(front?-20:10)*p]);
-      const shade=bear||mask?mark:fur, knee=front?-4:5;
-      const end=deer?-38:short?-27:-32;
-      beam(leg,'thigh',shade,[0,2,0],[0,-16,knee],15,17);
-      beam(leg,'shin',shade,[0,-15,knee],[0,end,0],11,11);
-      box(leg,'band',gold,[0,end+4,1],[12,4,13]);
-      box(leg,'paw',deer||ram?ink:belly,[0,end,3],[14,8,rabbit&&!front?25:17]);
-      for(let k=-1;k<=1;k++)box(leg,'claw'+(k+1),deer||ram?slate:bone,[k*4,end-1,rabbit&&!front?16:11],[3,5,5],[13],true);
+      const stride=(front?1:-1)*s, tuck=(squirrel||bear||mask)&&front;
+      const hip=[s*w*.35,tuck?3:-7,front?z:-z];
+      const leg=joint((front?'fore_':'hind_')+tag,body,hip,[],(a,p,t)=>[
+        (rabbit?(front?22:-27):stride*(leopard?31:19))*a()+
+        (tuck?28:front?-19:14)*p+(bear&&front?8*p*Math.sin(4*t):0)]);
+      const shade=bear||mask?mark:fur;
+      const len=deer?54:mask?22:rabbit?(front?24:28):short?26:leopard?28:36;
+      const width=deer?8:bear?22:rabbit&&!front?21:leopard||mask?10:15;
+      const knee=[0,-len*.49,front?-5:rabbit?13:7];
+      beam(leg,'thigh',shade,[0,1,0],knee,width,width+2);
+      const shin=joint('shin_'+(front?'f':'h')+tag,leg,knee,[],(a,p)=>[(front?-13:15)*a(.5)+(rabbit&&!front?-28:10)*p]);
+      const end=[0,tuck?0:-len*.51,tuck?18:front?6:-8];
+      beam(shin,'calf',shade,[0,0,0],end,width*.78,width*.74);
+      const [x,y,u]=end, foot=rabbit&&!front?27:deer?11:16;
+      box(shin,'paw',deer||ram?ink:belly,[0,y,u+3],[width+2,8,foot]);
+      if(!deer&&!ram)for(let k=-1;k<=1;k++)
+        box(shin,'toe'+(k+1),tiger?bone:shade,[k*width*.27,y-1,u+3+foot*.47],[width*.25,5,5],[13],true);
+      else box(shin,'hoof',slate,[0,y-3,u+3],[width+3,4,12],[],true);
     }
+    if(ram)for(let i=0;i<6;i++)
+      box(body,tag+'_fleece'+i,snow,[s*20,16,-25+i*10],[17,19+i%2*5,15],[0,0,s*16]);
+    if(tiger||leopard)for(let i=0;i<4;i++)
+      beam(head,tag+'_ruff'+i, i%2?belly:fur,[s*face*.38,4-i*4,9],[s*(face*.5+7-i),-3-i*6,0],8,8,true);
+    if(deer)for(let i=0;i<5;i++)box(neck,tag+'_mane'+i,bark,[s*5,i*8,2+i*2.6],[11,12,18],[-25],true);
+    if(rabbit||squirrel)box(body,tag+'_haunch',fur,[s*w*.4,-9,-z],[17,28,26],[-16]);
+    if(mask)for(let i=0;i<3;i++)box(head,tag+'_fringe'+i,sand,[s*15,-3-i*3,8],[10+i*2,5,15],[0,0,s*24],true);
+  }
+  if(bear){
+    beam(body,'bamboo',lime,[-24,-12,z+19],[29,26,z+22],7,7);
+    for(let i=0;i<3;i++)beam(body,'bambooLeaf'+i,jade,[22,21,z+22],[34+i*4,39-i*8,z+17],6,3,true);
+  }
+  if(squirrel){
+    box(body,'nut',bark,[0,1,z+16],[21,22,20],[0,24]);
+    box(body,'cap',sand,[0,10,z+16],[23,7,23],[0,24]);
+    beam(body,'stem',bark,[0,11,z+16],[4,18,z+16],4);
   }
   if(ram||tiger||leopard||mask)for(let k=0;k<3;k++)
-    box(head,'blaze'+k,mark,[0,16-k*3,18],[5+4*k,3,5],[],true);
-  if(squirrel||rabbit||bear){
+    box(head,'blaze'+k,mark,[0,(leopard?13:16)-k*3,18],[5+4*k,3,5],[],true);
+  if(bear){
     beam(head,'stem',bark,[0,15,2],[1,24,0],3);
     for(const s of sides)beam(head,'leaf_'+left(s),jade,[0,21,0],[s*11,27,0],6,4);
   }
   let parent=body;
   for(let k=0;k<links;k++){
-    const bend=squirrel?[-65,-30,-20,-25,-35,-30][k]:links===1?-45:[-10,12,7,-15,-20,-17][k];
+    const bend=squirrel?[-35,-40,-23,-30,-22,-26][k]:links===1?22:mask?[-19,9,12,13,12][k]:leopard?[2,5,12,25,33][k]:[-10,12,7,-15,-20,-17][k];
     const tail=joint('tail_'+k,parent,k?[0,0,-12]:[0,5,-z-8],[squirrel?-bend:bend],(a,p)=>[3*a(.25*k)+3*p,6*a(.4*k)]);
-    const width=squirrel?14+Math.sin(k*.55)*14:mask?19-k:links===1?17:11-k*.6;
+    const width=squirrel?14+Math.sin(k*.55)*14:mask?24-k:links===1?17:leopard?16:11-k*.6;
     box(tail,'tuft',k===links-1?belly:k%2&&!squirrel?mark:fur,[0,0,-6],[width,width+1,17]);
     if(squirrel)box(tail,'streak',sand,[0,-width*.43,-6],[width*.62,7,17],[],true);
     parent=tail;
@@ -199,21 +281,26 @@ for(const [id,name,coat,trim,breast,iris] of sky){
   const {body,joint,box,beam,eyes,finish}=rig(id,name);
   const moth=id==='lunar_moth', bat=id==='garnet_bat', puff=id==='frost_puffin',
     macaw=id==='sapphire_macaw', flamingo=id==='dawn_flamingo', peacock=id==='royal_peacock', hum=id==='citrine_hummingbird';
-  const width=moth?16:puff?41:32, reach=moth?35:puff?22:hum?28:39;
-  box(body,'mantle',coat,[0,1,0],[width,29,53],[8]);
-  box(body,'breast',breast,[0,-7,6],[width*.83,22,44],[8]);
+  const [width,reach,torso,depth,sweep,flap]={
+    sapphire_macaw:[35,44,62,32,8,34],frost_puffin:[44,16,35,54,0,18],
+    dawn_flamingo:[31,30,48,26,27,15],royal_peacock:[34,21,50,37,44,9],
+    citrine_hummingbird:[18,32,36,20,39,47],lunar_moth:[15,36,47,15,2,27],
+    garnet_bat:[23,48,36,28,-14,39]
+  }[id];
+  box(body,'mantle',coat,[0,1,0],[width,depth,torso],[8]);
+  box(body,'breast',breast,[0,-7,6],[width*.83,depth*.78,torso*.85],[8]);
   box(body,'rump',coat,[0,5,-23],[width*.8,21,20],[14]);
   for(let i=0;i<4;i++)box(body,'gorget'+i,hum?red:trim,[0,3-i*4,24-i],[width*.65-i*2,6,6],[-12],true);
-  const rise=flamingo?38:peacock?20:0;
+  const rise=flamingo?59:peacock?33:puff?24:hum?9:0;
   const neck=joint('neck',body,[0,6,15],[],(a,p)=>[-8*p+4*a(),4*a()]);
   if(rise){
-    beam(neck,'base',coat,[0,0,0],[0,rise*.52,10],16,16);
-    beam(neck,'nape',coat,[0,rise*.52,10],[0,rise+5,4],14,13);
-    beam(neck,'stripe',breast,[0,rise*.52,15],[0,rise+5,9],8,5);
+    beam(neck,'base',coat,[0,0,0],[0,rise*.52,flamingo?19:10],16,16);
+    beam(neck,'nape',coat,[0,rise*.52,flamingo?19:10],[0,rise+5,flamingo?0:4],14,13);
+    beam(neck,'stripe',breast,[0,rise*.52,flamingo?24:15],[0,rise+5,9],8,5);
   }
   const head=joint('head',neck,[0,rise+5,8],[],(a,p)=>[5*a(.2)-11*p,10*a(),4*a(.3)]);
-  const w=moth?24:puff||bat?36:31;
-  box(head,'cap',coat,[0,2,4],[w,26,26]);
+  const w=moth?22:puff?38:bat?30:hum||flamingo?20:peacock?23:34;
+  box(head,'cap',coat,[0,2,4],[w,hum||flamingo?19:26,26]);
   box(head,'face',puff||macaw?snow:breast,[0,-1,13],[w-2,19,12]);
   eyes(head,w*.29,2,19,bat||moth?9:6,iris);
   if(bat||moth){
@@ -230,7 +317,12 @@ for(const [id,name,coat,trim,breast,iris] of sky){
       }
     }
   }else{
-    const beak=hum?40:flamingo?21:puff?13:10;
+    const beak=hum?52:flamingo?21:puff?17:10;
+    if(puff){
+      box(head,'bill_plate',orange,[0,0,23],[23,19,12]);
+      box(head,'bill_rim',amber,[0,0,29],[20,15,6]);
+      box(head,'tip',red,[0,-2,34],[15,11,6]);
+    }
     beam(head,'bill',hum?ink:orange,[0,-3,17],[0,-4,17+beak],hum?4:puff?15:11,hum?4:10);
     if(!hum){
       beam(head,'hook',flamingo||macaw?ink:gold,[0,-4,17+beak],[0,-12,19+beak],9,6);
@@ -247,13 +339,26 @@ for(const [id,name,coat,trim,breast,iris] of sky){
     }
   }
   for(const s of sides){
-    const side=left(s), base=moth?29:hum?34:puff?-25:12;
-    const wing=joint('wing_'+side,body,[s*(width*.5-4),6,5],[0,s*(hum?30:11),s*base],
-      (a,p,t)=>[3*a(),s*6*p,s*((hum?32:24)*a()+14*p)]);
+    const side=left(s), base=moth?39:hum?49:puff?-62:peacock?-32:bat?26:12;
+    const wing=joint('wing_'+side,body,[s*(width*.5-4),6,5],[0,s*sweep,s*base],
+      (a,p,t)=>[3*a(),s*6*p,s*(flap*(hum?Math.sin(2*t)*a(1.57)/2:a())+(bat?-19:14)*p)]);
     const wrist=joint('wrist_'+side,wing,[s*reach,0,0],[0,s*12,-s*10],(a,p)=>[0,s*6*a(.4),s*18*a(.65)]);
     box(wing,'leading',coat,[s*reach*.5,0,0],[reach+7,11,22]);
     beam(wrist,'spar',trim,[0,0,0],[s*reach,-2,-6],7,8);
-    for(let i=0;i<6;i++){
+    if(bat||moth){
+      // Bat membranes run between long finger rays. Moths have paired lobes and eyespots.
+      for(let i=0;i<9;i++){
+        const t=i/8,x=t*reach;
+        const length=bat?46-19*t-8*Math.abs(Math.sin(t*2*Math.PI)):40+18*Math.sin(t*Math.PI);
+        box(wing,'membrane'+i,bat?ink:violet,[s*x,0,-length*.42],[reach*.15,4,length+10]);
+        box(wrist,'outer'+i,bat?slate:plum,[s*x,0,-length*(1-t*.58)*.36-3],[reach*.16,4,length*(1-t*.58)+14]);
+        if(i%2===0)beam(wrist,'rib'+i,bat?red:pink,[0,2,0],[s*x,2,-length*(1-t*.58)*.72],3,3,true);
+      }
+      if(moth){
+        beam(wing,'swallowtail',pink,[s*13,0,-28],[s*22,-15,-89],9);
+        box(wing,'pearl',glow,[s*22,-15,-89],[8,8,10]);
+      }else beam(wrist,'thumb',bone,[0,0,0],[s*6,7,12],4);
+    }else for(let i=0;i<6;i++){
       const t=i/5, x=t*reach;
       const length=moth?48+12*Math.sin(t*Math.PI):bat?36-19*t:30-11*t;
       box(wing,'secondary'+i,i%2?trim:coat,[s*x,-1,-length*.45],[reach*.24,6,length+6],[0,s*7]);
@@ -266,16 +371,17 @@ for(const [id,name,coat,trim,breast,iris] of sky){
       if(moth)for(let i=0;i<3;i++)
         box(wing,'ocellus'+i,[plum,glow,ink][i],[s*16,3+i*2,-29],[20-i*6,4,22-i*6],[0,38],true);
     }
-    const len=flamingo?48:12;
-    const foot=joint('foot_'+side,body,[s*7,-11,-6],[18],(a,p)=>[9*a()+15*p]);
+    const len=flamingo?69:puff?23:peacock?27:12;
+    if(moth||bat)continue;
+    const foot=joint('foot_'+side,body,[s*7,-11,-6],[flamingo?0:18],(a,p)=>[9*a()+(flamingo&&s===1?69:15)*p]);
     beam(foot,'leg',flamingo?pink:trim,[0,0,0],[0,-len,-6],5);
     box(foot,'ankle',gold,[0,-len,-6],[8,6,9]);
     for(let k=-1;k<=1;k++)beam(foot,'toe'+(k+1),bat?bone:orange,[0,-len,-5],[k*4,-len-4,6],3,3,true);
   }
-  const tail=joint('tail',body,[0,5,-24],[peacock?61:12],(a,p)=>[9*a()+10*p,7*a(.5),0]);
-  const n=peacock?6:2;
+  const tail=joint('tail',body,[0,5,-24],[peacock?68:macaw?-18:12],(a,p)=>[9*a()+(peacock?19:10)*p,7*a(.5),0]);
+  const n=peacock?6:macaw?4:moth||bat?0:2;
   for(let i=-n;i<=n;i++){
-    const len=(peacock?82:macaw||moth?54:31)-Math.abs(i)*3;
+    const len=(peacock?100:macaw?77:bat||puff?10:31)-Math.abs(i)*3;
     const tip=[Math.sin(i*.19)*len,0,-Math.cos(i*.19)*len];
     beam(tail,'fan'+(i+n),i%2?coat:trim,[0,0,0],tip,peacock?16:9,5);
     if(peacock){
@@ -302,18 +408,42 @@ for(const [id,name,skin,belly,accent] of water){
   const {body,joint,box,beam,eyes,finish}=rig(id,name);
   const orca=id==='aurora_orca',horn=id==='glacier_narwhal',ax=id==='coral_axolotl',
     ray=id==='eclipse_ray',saw=id==='sawtooth_shark',betta=id==='lotus_betta',angler=id==='lantern_angler';
-  const whale=orca||horn, width=angler?62:betta?24:ray?60:41, height=ray?13:ax?24:betta||angler?49:35;
-  box(body,'core',skin,[0,0,0],[width,height,58]);
-  box(body,'abdomen',belly,[0,-height*.38,2],[width*.91,height*.38,51]);
+  const whale=orca||horn;
+  const [width,height,length,span,tailBeat]={
+    aurora_orca:[51,47,80,34,11],glacier_narwhal:[40,38,66,23,6],
+    coral_axolotl:[34,22,53,0,7],eclipse_ray:[70,12,58,79,4],
+    sawtooth_shark:[36,26,78,39,13],lotus_betta:[18,52,50,20,16],
+    lantern_angler:[70,61,45,19,5]
+  }[id];
+  box(body,'core',skin,[0,0,0],[width,height,length]);
+  box(body,'abdomen',belly,[0,-height*.38,2],[width*.91,height*.38,length*.9]);
   box(body,'shoulder',skin,[0,.3,17],[width+3,height+1,29],[4]);
   const head=joint('head',body,[0,0,23],[],(a,p)=>[-10*p+3*a(),5*a(.2)]);
   const hw=ax?51:width*.93, hh=ax?27:height*.95;
   box(head,'skull',skin,[0,1,12],[hw,hh,33]);
   box(head,'snout',skin,[0,0,27],[hw*.88,hh*.67,16]);
+  if(orca||horn){
+    box(head,'melon',skin,[0,hh*.22,21],[hw*.94,hh*.59,26],[16]);
+    box(head,'blowhole',slate,[0,hh*.52,10],[8,3,5],[],true);
+  }
+  if(angler){
+    box(head,'gape',ink,[0,-9,34],[hw*.8,25,6],[-5]);
+    for(const s of sides){
+      beam(head,left(s)+'_lip',navy,[s*24,-19,36],[s*25,6,36],6);
+      for(let i=0;i<6;i++)beam(head,left(s)+'_needle'+i,bone,[s*(i*4+2),3,37],[s*(i*4+1),-7-i%3*3,38],2,2,true);
+    }
+  }
+  if(ray||saw){
+    for(const s of sides){
+      box(head,left(s)+'_socket',skin,[s*hw*.32,hh*.42,17],[11,10,18]);
+      box(head,left(s)+'_top_eye',glow,[s*hw*.34,hh*.54,22],[8,6,9]);
+      box(head,left(s)+'_top_pupil',ink,[s*hw*.34,hh*.59,25],[4,6,5],[],true);
+    }
+  }
   const jaw=joint('jaw',head,[0,-hh*.25,6],[],(a,p)=>[1.5*a()+(angler?36:ax?8:18)*p]);
   box(jaw,'mandible',belly,[0,-4,13],[hw*.9,9,33]);
   box(jaw,'mouth',ink,[0,0,16],[hw*.84,3,29]);
-  eyes(head,hw*.31,hh*.18,34,ray?5:angler?10:7,angler?lamp:glow);
+  if(!ray&&!saw)eyes(head,hw*.31,hh*.18,34,angler?12:ax?9:7,angler?lamp:glow);
   for(const s of sides){
     const side=left(s);
     box(head,side+'_cheek',orca?snow:accent,[s*hw*.47,1,14],[5,hh*.33,16],[10],true);
@@ -326,6 +456,16 @@ for(const [id,name,skin,belly,accent] of water){
         box(jaw,side+'_lower'+i,bone,[x,3,27],[2,7+i%2*3,3],[-8],true);
       }
     }
+    if(orca){
+      box(head,side+'_patch',snow,[s*hw*.49,6,10],[6,13,26],[-19]);
+      beam(body,side+'_saddle',silver,[s*17,16,0],[s*18,14,-32],9,10,true);
+    }
+    if(ray)beam(head,side+'_cephalic',cyan,[s*22,0,22],[s*32,3,57],11,8);
+    if(ax)box(head,side+'_blush',red,[s*18,-2,34],[8,3,4],[],true);
+    if(betta)for(let k=0;k<6;k++)
+      box(body,side+'_scale'+k,k%2?pink:violet,[s*width*.49,11-k%2*5,13-k*6],[3,9,6],[0,0,7],true);
+    if(saw)for(let k=0;k<5;k++)box(body,side+'_gill'+k,ink,[s*width*.49,3,21-k*4],[4,14,2],[-25],true);
+    if(betta)for(let k=0;k<5;k++)beam(body,side+'_veil'+k,k%2?pink:red,[s*6,-13,19-k*6],[s*13,-55,-8-k*11],7,5,true);
     if(ax){
       const gill=joint('gills_'+side,head,[s*21,3,6],[],(a,p)=>[0,s*7*a(),s*12*a()]);
       for(let j=-1;j<=1;j++){
@@ -342,8 +482,8 @@ for(const [id,name,skin,belly,accent] of water){
         for(let t=-1;t<=1;t++)beam(leg,'digit'+(t+1),snow,[s*15,-11,4],[s*(21+t),-14,6+t*5],3);
       }
     }else{
-      const span=ray?60:betta?22:32;
-      const fin=joint('fin_'+side,body,[s*(width/2-5),-height*.18,11],[0,s*22,-s*(ray?8:33)],(a,p)=>[5*a(),s*7*p,s*22*a()]);
+      const spread=ray?5:betta?59:orca?36:19;
+      const fin=joint('fin_'+side,body,[s*(width/2-5),-height*.18,11],[0,s*22,-s*spread],(a,p)=>[5*a(),s*7*p,s*(ray?39:betta?34:15)*a()]);
       beam(fin,'rib',skin,[0,0,0],[s*span,0,0],7,7);
       for(let i=0;i<7;i++){
         const x=s*i*span/6, l=(ray?58:betta?38:25)*(1-i*.11);
@@ -353,6 +493,7 @@ for(const [id,name,skin,belly,accent] of water){
     }
   }
   if(angler){
+    for(const s of sides)beam(head,left(s)+'_brow',navy,[s*8,17,27],[s*32,32,8],12);
     const lure=joint('lure',head,[0,hh*.41,7],[],(a,p)=>[8*a(),0,12*a(.3)]);
     beam(lure,'base',navy,[0,0,0],[0,19,8],4);
     beam(lure,'hook',cyan,[0,19,8],[0,21,34],4);
@@ -366,27 +507,117 @@ for(const [id,name,skin,belly,accent] of water){
     }
   }else if(!ray&&!ax){
     for(let k=0;k<6;k++){
-      const y=betta?17+k*2:34-k*5;
+      const y=betta?28+k*3:orca?50-k*7:angler?16-k:32-k*5;
       beam(body,'dorsal'+k,betta&&k%2?accent:skin,[0,height*.4,11-k*6],[0,height*.4+y,-5-k*6],7,8);
       if(betta)beam(body,'ventral'+k,k%2?accent:belly,[0,-17,11-k*6],[0,-35,-22-k*6],6,8);
     }
   }
   let parent=body;
-  const count=ray?8:5;
+  const count=ray?9:angler?3:betta?4:6;
   for(let k=0;k<count;k++){
-    const b=joint('tail_'+k,parent,k?[0,0,-11]:[0,0,-25],[],(a,p)=>whale?[8*a(.55*k)+4*p,0]:[2*a(),9*a(.55*k)+4*p]);
-    const d=ray?10-k:1-k*.18;
+    const b=joint('tail_'+k,parent,k?[0,0,-11]:[0,0,-25],[],(a,p)=>whale?[tailBeat*a(.55*k)+4*p,0]:[2*a(),tailBeat*a(.55*k)+4*p]);
+    const d=ray?10-k:1-k*.86/count;
     box(b,'back',skin,[0,0,-5.5],[ray?d:width*d,ray?d:height*d,16]);
     box(b,'stripe',belly,[0,-(ray?d:height*d)*.39,-5.5],[ray?d*.7:width*d*.8,ray?d*.4:height*d*.42,16.5]);
     parent=b;
   }
   const fan=joint('fan',parent,[0,0,-10],[],(a,p)=>whale?[12*a(2.2),0]:[0,11*a(2.2)]);
+  if(ax)for(let i=0;i<count;i++)box('tail_'+i,'crest',red,[0,10-i,-6],[5,12-i,16],[],true);
   if(ray)beam(fan,'barb',glow,[0,0,0],[0,4,-16],3);
   else for(let i=-4;i<=4;i++){
-    const a=i*.22,len=betta?43:ax?23:25+Math.abs(i)*3;
+    const a=i*(betta?.34:ax?.11:.22),len=betta?64:ax?30:angler?16:saw?36-i*4:25+Math.abs(i)*3;
     const tip=[whale?Math.sin(a)*len:0,whale?0:Math.sin(a)*len,-Math.cos(a)*len];
     beam(fan,'fin'+(i+4),betta&&i%2?pink:skin,[0,0,0],tip,whale?10:5,whale?5:10);
     box(fan,'edge'+(i+4),i%2?accent:belly,tip,[whale?9:6,whale?6:9,7],[],true);
   }
+  finish();
+}
+
+// Winter event. The courier waddles and salutes. The stag rears and opens its wings.
+{
+  const {body,joint,box,beam,eyes,finish}=rig('snow_postman','Chim Cánh Cụt Đưa Thư');
+  box(body,'coat',navy,[0,-6,0],[44,51,36]);
+  box(body,'belly',snow,[0,-8,14],[34,43,16]);
+  box(body,'scarf',red,[0,16,1],[49,10,42]);
+  const scarf=joint('scarf',body,[-19,14,-14],[],a=>[25*a(),6*a()]);
+  for(let k=0;k<5;k++)box(scarf,'knit'+k,k%2?bone:red,[0,-3-k*6,-3-k*5],[10,9,9],[-25]);
+  const head=joint('head',body,[0,18,0],[],(a,p)=>[5*a()-14*p,14*a(),-13*p]);
+  box(head,'hood',navy,[0,13,0],[43,32,36]);
+  box(head,'bill',orange,[0,8,21],[14,7,12]);
+  for(const s of sides){
+    box(head,left(s)+'_face',snow,[s*9,12,14],[19,24,11],[0,0,s*9]);
+    const wing=joint('flipper_'+left(s),body,[s*19,9,0],[],(a,p,t)=>[16*s*a(),0,s*(18+(s>0?104+20*Math.sin(t*3):14)*p)]);
+    beam(wing,'sleeve',navy,[0,0,0],[s*8,-31,-3],12,15);
+    box(wing,'tip',cyan,[s*8,-30,-3],[11,9,13]);
+    const foot=joint('foot_'+left(s),body,[s*11,-28,0],[],a=>[s*25*a()]);
+    box(foot,'web',orange,[0,-5,7],[18,8,26]);
+    for(let k=-1;k<=1;k++)box(foot,'toe'+(k+1),amber,[5*k,-5,20],[5,6,6],[],true);
+  }
+  eyes(head,10,13,20,7,cyan);
+  box(head,'brim',snow,[0,28,0],[48,8,39]);
+  for(let k=0;k<4;k++)box(head,'hat'+k,red,[k*k,34+5*k,0],[39-8*k,10,32-6*k],[0,0,-9*k]);
+  box(head,'pompom',snow,[19,47,0],[14,14,14]);
+  box(body,'parcel',bark,[0,-4,-24],[30,31,20]);
+  for(const s of sides)box(body,left(s)+'_ribbon',red,[0,-4,-34],s>0?[7,32,3]:[31,7,3],[],true);
+  box(body,'bell',gold,[0,10,22],[9,11,7],[0,0,45]);
+  finish();
+}
+{
+  const {body,joint,box,beam,eyes,finish}=rig('winter_monarch','Tuần Lộc Thiên Quang');
+  box(body,'ribs',snow,[0,0,0],[40,42,91]);
+  box(body,'saddle',red,[0,17,-7],[44,13,48]);
+  box(body,'blanket',jade,[0,13,-7],[46,12,55]);
+  box(body,'chest',bone,[0,4,36],[44,47,28],[-15]);
+  const neck=joint('neck',body,[0,10,37],[-15],(a,p)=>[9*a()+30*p,5*a()]);
+  beam(neck,'mane',snow,[0,0,0],[0,45,25],31,30);
+  beam(neck,'ruff',bone,[0,0,8],[0,35,36],25,21);
+  box(neck,'collar',red,[0,22,18],[36,12,43],[30]);
+  const head=joint('head',neck,[0,44,25],[14],(a,p)=>[6*a()-18*p,11*a()]);
+  box(head,'mask',snow,[0,4,6],[33,33,36]);
+  box(head,'muzzle',bone,[0,-5,29],[24,17,23]);
+  box(head,'ruby','redstone_block',[0,-1,41],[14,11,9]);
+  eyes(head,10,7,24,7,jade);
+  box(head,'diadem',gold,[0,19,7],[37,8,34]);
+  box(head,'jewel',jade,[0,21,25],[11,13,8],[0,0,45]);
+  for(let k=-2;k<=2;k++)box(head,'crown'+(k+2),gold,[k*7,25+3*(2-Math.abs(k)),21],[5,14,6],[0,0,-k*9]);
+  const tail=joint('tail',body,[0,10,-40],[],a=>[9*a(),16*a()]);
+  for(let k=-2;k<=2;k++)beam(tail,'lock'+(k+2),k%2?ice:snow,[k*3,0,0],[k*6,-22,-31+Math.abs(k)*6],9);
+  for(const s of sides){
+    const tag=left(s);
+    beam(head,tag+'_ear',bone,[s*12,9,0],[s*36,17,-8],11,8);
+    const points=[[11,15,0],[19,36,-14],[38,49,-18],[50,70,-25],[51,82,-30]];
+    for(let k=1;k<5;k++){
+      const mirror=([x,y,z])=>[s*x,y,z],end=mirror(points[k]);
+      beam(head,tag+'_antler'+k,gold,mirror(points[k-1]),end,10-k);
+      const tip=[end[0]-s*(6+k),end[1]+12,end[2]+9];
+      beam(head,tag+'_prong'+k,gold,end,tip,6);
+      box(head,tag+'_light'+k,k%2?lamp:glow,tip,[7,10,7],[0,0,35],true);
+    }
+    for(let i=0;i<5;i++){
+      box(neck,tag+'_mane'+i,ice,[s*10,9*i,5*i-10],[13,15,19],[-25],true);
+      box(body,tag+'_braid'+i,gold,[s*22,10,-28+11*i],[5,8,9],[0,0,s*11],true);
+    }
+    for(const front of [true,false]){
+      const leg=joint((front?'fore_':'hind_')+tag,body,[s*14,-9,front?34:-33],[],(a,p)=>[(front?1:-1)*s*27*a()+(front?-28:27)*p]);
+      const k=front?-8:9;
+      beam(leg,'thigh',snow,[0,0,0],[0,-28,k],16,19);
+      const shin=joint('shin_'+leg,leg,[0,-27,k],[],(a,p)=>[12*a(.4)+(front?61:0)*p]);
+      beam(shin,'calf',bone,[0,0,0],[0,-25,-k],11);
+      box(shin,'cuff',red,[0,-19,-k*.8],[14,9,15]);
+      box(shin,'boot',gold,[0,-24,-k],[16,6,16]);
+      box(shin,'hoof',slate,[0,-30,3-k],[15,10,19]);
+      for(const d of sides)box(shin,'toe_'+left(d),ink,[d*4,-32,10-k],[7,7,9],[],true);
+    }
+    const wing=joint('wing_'+tag,body,[s*14,14,16],[0,s*16,s*24],(a,p)=>[0,0,s*(26*a()+35*p)]);
+    beam(wing,'arm',gold,[0,0,0],[s*75,14,-22],9);
+    for(let i=0;i<10;i++){
+      const start=[s*(5+i*7.5),1+i*1.4,-1-i*2.3],end=[s*(16+i*9),-4+i*1.9,-64-i*1.4];
+      beam(wing,'quill'+i,i%2?ice:snow,start,end,13,7);
+      beam(wing,'cover'+i,i%2?snow:bone,start,[end[0]-s*6,end[1]+5,end[2]+22],13,9,true);
+      box(wing,'gilt'+i,gold,end,[11,8,9],[0,-s*20],true);
+    }
+    beam(body,tag+'_chain',gold,[s*18,13,44],[0,-4,52],4);
+  }
+  box(body,'star',lamp,[0,-4,53],[15,15,9],[0,0,45]);
   finish();
 }

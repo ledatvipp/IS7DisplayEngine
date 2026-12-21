@@ -65,7 +65,11 @@ Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong vi
 
 ### 📸 Trong Minecraft Java 1.21.11
 
-![22 pet và hai bản Thanh Long chụp trong game](docs/images/minecraft-1.21.11/showcase.png)
+![22 pet và hai linh thú Giáng sinh chụp trong Minecraft](docs/images/minecraft-1.21.11/winter.png)
+
+[Danh sách model và động tác](docs/COMPANIONS.md) · [Chim cánh cụt đưa thư](docs/images/minecraft-1.21.11/snow_postman.mp4) · [Tuần lộc Thiên Quang](docs/images/minecraft-1.21.11/winter_monarch.mp4)
+
+Ảnh ghép từ client Java vanilla. Sau khi chụp, gốc ria gấu mèo được đưa sâu hơn vào mõm để giữ tiếp xúc ở 5 Hz.
 
 **Xem video** · [Thanh Long 190 khối](docs/images/minecraft-1.21.11/coiled.mp4) · [Jade Classic 154 khối](docs/images/minecraft-1.21.11/classic-motion.mp4)
 

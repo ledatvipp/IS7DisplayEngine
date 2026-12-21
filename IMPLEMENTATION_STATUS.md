@@ -1,5 +1,15 @@
 # IMPLEMENTATION STATUS — LeDatHPet V2
 
+## Tạo hình riêng và bộ Giáng sinh · 2026-12-21
+
+[Kế hoạch](plans/261221-0615-pet-rigs/plan.md) · [Ảnh Java 1.21.11](docs/images/minecraft-1.21.11/winter.png) · [Thông số](docs/COMPANIONS.md)
+
+- **PASS** · 22 mẫu được sửa hình học và động tác. Mỗi mẫu có ba clip. Hai mẫu mùa đông có 42 và 169 khối ở mức full.
+- **PASS** · Java 21, `gradlew.bat test :engine-paper:build --max-workers=1 --offline --rerun-tasks` chạy lại 9 test, 0 lỗi. Lần đầu thiếu Jackson trong cache, đã tải qua Gradle rồi chạy lại ngoại tuyến.
+- **PASS** · `node studio/tools/check-display-motion.mjs` trên hai bộ ở 10 Hz và 5 Hz. Bản đầu bị hở gốc ria gấu mèo ở 5 Hz. Sau chỉnh sửa, cả hai mức chi tiết đều qua kiểm tra. Các cột cuối là số mẫu trong clip 10 Hz, chuyển clip trên rồng và trong clip 5 Hz.
+- **PASS** · Đã chụp 47 mẫu riêng biệt trên Paper 132 với một client Java vanilla và plugin thử nghiệm. Hai clip mùa đông 11 giây mỗi clip. Sau khi xóa còn 0 display ảo và truy vấn thế giới không thấy BlockDisplay hay ItemDisplay. Ảnh gấu mèo có trước lần sửa ria cuối.
+- **NOT RUN** · FPS client, tải đông người, kích hoạt bản chờ cập nhật và cấp pet trên máy chủ thật. Các ảnh dưới mục lịch sử là phiên bản trước.
+
 > Cập nhật 2026-12-21. AGENTS.md và plan.md V2 đã được đọc đầy đủ. Đây là báo cáo của bản tích hợp đang phát triển.
 
 ## Animation trong game và bộ pet · 2026-12-20

@@ -54,10 +54,10 @@ function check(file){
         return {pos,rot,size};
       });
   }
-  function checkPath(name,duration,pose){
+  function checkPath(name,duration,pose,hz=10){
     let start=target(pose(0));
-    for(let tick=1;tick<=Math.ceil(duration*10);tick++){
-      const end=target(pose(Math.min(tick/10,duration)));
+    for(let tick=1;tick<=Math.ceil(duration*hz);tick++){
+      const end=target(pose(Math.min(tick/hz,duration)));
       for(let step=0;step<=4;step++){
         const t=step/4;
         const boxes=start.map(({pos,rot,size},i)=>{
@@ -67,7 +67,7 @@ function check(file){
         });
         for(const strip of strips)for(let k=1;k<strip.length;k++){
           assert(boxes[strip[k-1]].intersectsOBB(boxes[strip[k]]),
-            name+' '+(tick-1+t)/10+'s seam '+parts[strip[k]].id);
+            name+' '+(tick-1+t)/hz+'s seam '+parts[strip[k]].id);
         }
         for(const group of [base,full]){
           const remaining=new Set(group.slice(1)), queue=[group[0]];
@@ -77,7 +77,7 @@ function check(file){
               queue.push(j);
             }
           }
-          assert(!remaining.size,name+' '+(tick-1+t)/10+'s '+(group===base?'base':'full')+' detached '+[...remaining].map(i=>parts[i].id));
+          assert(!remaining.size,name+' '+(tick-1+t)/hz+'s '+(group===base?'base':'full')+' detached '+[...remaining].map(i=>parts[i].id));
         }
         samples++;
       }
@@ -89,6 +89,8 @@ function check(file){
     checkPath(clip.id,clip.durationSeconds,time=>sample(clip,time));
   }
   const steady=samples;
+  for(const clip of clips)checkPath(clip.id,clip.durationSeconds,time=>sample(clip,time),5);
+  const reduced=samples-steady;
   // Start each switch at four phases. The server blends local poses before
   // evaluating the skeleton. The client subsequently interpolates each block.
   if(strips.length){
@@ -110,7 +112,7 @@ function check(file){
       }
     }
   }
-  console.log(id,bones.length,parts.length,base.length,clips.length,steady,samples-steady);
+  console.log(id,bones.length,parts.length,base.length,clips.length,steady,samples-steady-reduced,reduced);
 }
 assert(process.argv.length>2,'Pass one or more .ldpet paths');
 for(const file of process.argv.slice(2)){

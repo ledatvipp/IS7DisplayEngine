@@ -9,19 +9,25 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompanionMotionTest {
     @Test void bundledClipsAnimateBothDisplaySetsAndReturnToRest() throws Exception {
         var loader = new AssetLoader();
+        var shapes = new HashSet<List<Transform>>();
+        var actions = new HashSet<List<AnimationClip.Track>>();
         for (String id : List.of("jade_dragon","sun_tiger","cloud_leopard","bamboo_panda","maple_raccoon",
                 "moon_hare","storm_ram","autumn_stag","ember_squirrel","sapphire_macaw","frost_puffin",
                 "dawn_flamingo","royal_peacock","citrine_hummingbird","lunar_moth","garnet_bat",
                 "aurora_orca","glacier_narwhal","coral_axolotl","eclipse_ray","sawtooth_shark",
-                "lotus_betta","lantern_angler")) {
+                "lotus_betta","lantern_angler","snow_postman","winter_monarch")) {
             var file = Path.of("..","assets","archives",id+".ldpet");
             var archive = LdpetArchive.read(file);
             var model = new CompiledModel(archive.model());
             assertEquals("is7mc:"+id,model.asset().id());
+            // Compare geometry without the material, asset name or part IDs.
+            assertTrue(shapes.add(model.evaluateDisplays(Map.of(),"full")),id);
+            assertTrue(model.partsForLod("base").size()<model.partsForLod("full").size(),id);
             for (String name : List.of("idle","glide","roar")) {
                 String path = "animations/"+id+"_"+name+".json";
                 var clip = loader.loadAnimation(archive.entries().get(path),path);
                 assertTrue(model.asset().animations().contains(clip.id()));
+                if (name.equals("roar")) assertTrue(actions.add(clip.tracks()),id);
                 var player = new ClipPlayer(model,clip);
                 var initial = player.pose();
                 player.advance(clip.durationSeconds()*.25);
