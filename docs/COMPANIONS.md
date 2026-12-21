@@ -34,6 +34,22 @@ node studio/tools/check-display-motion.mjs assets/archives/jade_dragon.ldpet ass
 
 Kiểm tra chuyển động lấy đích mới mỗi 100 ms và 200 ms theo nhịp 20 TPS. Giữa hai đích, script nội suy vị trí góc khối, tỉ lệ và quaternion, sau đó kiểm tra nhóm khối có còn nối với nhau. Riêng rồng còn kiểm tra từng dải đốt. Phép thử có thể bỏ sót khe sáng ở mép ngoài khi hai hộp vẫn giao nhau ở giữa. Xem video hoặc xoay camera kiểm tra thêm ở góc thấp.
 
+Phần chuyển clip kiểm tra từng cặp động tác ở 4 thời điểm bắt đầu, trên cả hai nhịp cập nhật. Script còn đo biên độ cánh chim ruồi tại các thời điểm client nhận được tư thế mới để phát hiện trường hợp cánh đập nhưng mẫu lấy được gần như đứng yên.
+
+## Tạo lại ảnh README
+
+Dùng Python 3 và Pillow. Từ thư mục gốc, chuẩn bị các tệp sau trong `build/refine/`.
+
+- `names.txt` lưu đầu ra UTF-8 của `node studio/tools/companion-collection.mjs`. Thứ tự dòng là thứ tự hiển thị.
+- `game/<id>.png` là 24 ảnh từ client 1280 × 720, nền trời ban ngày, tắt HUD và giữ toàn bộ pet trong khung hình. Dùng ID không có tiền tố `is7mc:`.
+- `angles/jade_classic-iso.png`, `angles/sun_tiger-front.png`, `angles/sun_tiger-side.png` và `angles/sun_tiger-top.png` lấy từ nút **PNG** của Studio.
+
+```powershell
+python studio/tools/readme-images.py build/refine C:/Windows/Fonts
+```
+
+Script đọc tên và số khối từ archive, tạo `cover.png`, `proportions.png` và `companions.png` trong `docs/images/`. Ảnh giao diện `studio-workspace.png` là ảnh chụp riêng ở 1600 × 960. Kiểm tra lại mép cánh, sừng và đuôi sau khi cắt.
+
 ## Danh sách model
 
 | Pet | ID dùng với /ldpet spawn | Xương | Full | Base | Động tác riêng |

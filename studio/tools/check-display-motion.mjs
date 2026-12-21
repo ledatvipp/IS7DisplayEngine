@@ -1,4 +1,4 @@
-// Reconstruct the wire transforms, then sample the client's two-tick interpolation.
+// Reconstruct wire transforms and sample client interpolation at both update rates.
 // A centered Studio block rotates about its center, but the client lerps the corner.
 import {readFileSync} from 'node:fs';
 import {unzipSync, strFromU8} from 'fflate';
@@ -86,6 +86,16 @@ function check(file){
   }
   for(const clip of clips){
     assert(animations.includes(clip.id));
+    if(clip.id==='is7mc:citrine_hummingbird_glide'){
+      // A wingbeat synchronized with the 5 Hz samples can disappear completely.
+      const wing=t=>sample(clip,t).get('wing_left').rot;
+      for(const hz of [5,10]){
+        const rest=wing(0);
+        let swing=0;
+        for(let i=1;i<hz*clip.durationSeconds;i++)swing=Math.max(swing,rest.angleTo(wing(i/hz)));
+        assert(swing>Math.PI/8,'Hummingbird wing undersampled at '+hz+' Hz');
+      }
+    }
     checkPath(clip.id,clip.durationSeconds,time=>sample(clip,time));
   }
   const steady=samples;
@@ -93,7 +103,7 @@ function check(file){
   const reduced=samples-steady;
   // Start each switch at four phases. The server blends local poses before
   // evaluating the skeleton. The client subsequently interpolates each block.
-  if(strips.length){
+  for(const hz of [10,5]){
     for(const from of clips)for(const to of clips){
       if(from===to)continue;
       for(const phase of [.25,.5,.75,1]){
@@ -108,7 +118,7 @@ function check(file){
             end.rot.slerp(start.rot,1-weight);
           }
           return state;
-        });
+        },hz);
       }
     }
   }

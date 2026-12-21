@@ -1,5 +1,15 @@
 # IMPLEMENTATION STATUS — LeDatHPet V2
 
+## Tinh chỉnh 24 pet · 2026-12-21
+
+[Kế hoạch](plans/261221-0949-companion-polish/plan.md) · [24 ảnh trong game](docs/images/companions.png) · [Tái lập phép thử](docs/COMPANIONS.md)
+
+- **PASS** · Giữ nguyên ID, số khối và xương. Chỉnh tỷ lệ thân, chân, sải cánh và đuôi. Giảm tốc ở đầu và cuối động tác một lần. Đổi chu kỳ chim ruồi để tránh lấy mẫu trùng pha. Kiểm tra nhịp cánh ở 5 và 10 Hz.
+- **PASS** · [Kết quả theo mẫu](docs/images/minecraft-1.21.11/refined-motion.txt) gồm ID, số xương, full, base, số clip, số tư thế 10 Hz, chuyển clip cả hai nhịp và tư thế 5 Hz. Tổng 32.210 mẫu cho 24 pet, 34.790 khi tính thêm hai bản Thanh Long. Mỗi lần kiểm tra cả hai mức chi tiết. Chuyển clip dùng thời gian trộn 0,35 giây trong phép mô phỏng.
+- **PASS** · Java 21, `gradlew.bat :engine-core:test --offline --rerun-tasks`, `:engine-paper:build`, `:engine-tools:installDist`. Studio từ bản công khai chạy `npm ci` và `npm run build` thành công sau khi tải gói Vite thiếu trong cache. Vite cảnh báo gói JavaScript vượt 500 kB.
+- **PASS** · 5 góc Studio cho mỗi pet và Jade Classic. Chụp 24 mẫu full trên Paper 1.21.11 build 132, PacketEvents 2.11.2 và một client vanilla. Chụp lại Hươu Lá Thu để giữ trọn sừng. Bốn video mới dài 11 giây, 1280 × 720. Kết thúc còn 0 instance, 0 display ảo, truy vấn thế giới không thấy BlockDisplay hay ItemDisplay.
+- **NOT RUN** · Đo FPS, tải nhiều người, kiểm tra thị giác mọi chuyển tiếp và triển khai máy chủ đang vận hành. Các ảnh ở các mục trước đây ghi lại phiên bản tương ứng.
+
 ## Tạo hình riêng và bộ Giáng sinh · 2026-12-21
 
 [Kế hoạch](plans/261221-0615-pet-rigs/plan.md) · [Ảnh Java 1.21.11](docs/images/minecraft-1.21.11/winter.png) · [Thông số](docs/COMPANIONS.md)

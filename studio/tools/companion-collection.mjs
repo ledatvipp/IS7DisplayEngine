@@ -26,7 +26,7 @@ const movement={
   autumn_stag:[2,9,7,8,2,'bow'],ember_squirrel:[1,7,4,10,7,'nibble'],
   sapphire_macaw:[1.6,6,3,5,10,'bank'],frost_puffin:[1.2,4,2,8,15,'dive'],
   dawn_flamingo:[2.8,2,2,3,3,'balance'],royal_peacock:[3,2,1,3,5,'display'],
-  citrine_hummingbird:[.8,3,7,10,6,'dart'],lunar_moth:[2.6,8,2,6,16,'flutter'],
+  citrine_hummingbird:[1.2,3,7,10,6,'dart'],lunar_moth:[2.6,8,2,6,16,'flutter'],
   garnet_bat:[1.4,7,5,9,20,'swoop'],aurora_orca:[2.4,7,5,12,3,'breach'],
   glacier_narwhal:[3,4,3,7,9,'spiral'],coral_axolotl:[1.8,2,3,4,8,'paddle'],
   eclipse_ray:[3.2,6,4,8,11,'surf'],sawtooth_shark:[1.6,1,7,3,5,'slash'],
@@ -69,7 +69,8 @@ function rig(id,displayName){
       if(label==='idle'&&grounded&&/^(root|body|fore_|hind_|shin_|foot_)/.test(b.id))continue;
       if(!root&&!motions.has(b.id))continue;
       const keys=Array.from({length:25},(_,i)=>{
-        const t=Math.PI*2*i/24, pulse=Math.sin(t/2)**4;
+        // Start and finish one-shot gestures at rest, without slowing looping gaits.
+        const u=i/24, t=Math.PI*2*(action?u*u*(3-2*u):u), pulse=Math.sin(t/2)**4;
         const wave=(phase=0)=>strength*(Math.sin(t-phase)+Math.sin(phase));
         const jump=act==='leap'||act==='pounce'||act==='breach';
         const recoil=pulse*(1-1.8*Math.sin(t)), step=(1-Math.cos(t))/2;
@@ -136,17 +137,17 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
     deer=id==='autumn_stag', squirrel=id==='ember_squirrel';
   // Rump length, rib width, shoulder height, neck pitch, head and muzzle proportions.
   const [z,w,depth,rise,reach,face,chin,headPitch]={
-    sun_tiger:[32,44,39,5,20,43,13,0],
-    cloud_leopard:[39,30,25,1,23,32,9,-6],
-    bamboo_panda:[15,55,56,27,9,51,5,2],
-    maple_raccoon:[22,32,27,5,19,34,15,10],
-    moon_hare:[13,32,40,22,12,32,4,0],
-    storm_ram:[27,49,47,12,20,33,15,17],
-    autumn_stag:[30,30,32,41,14,25,21,16],
-    ember_squirrel:[10,26,45,24,6,30,6,0]
+    sun_tiger:[36,42,36,8,18,44,11,0],
+    cloud_leopard:[38,31,28,4,20,34,8,-3],
+    bamboo_panda:[16,56,53,29,10,54,5,2],
+    maple_raccoon:[24,34,30,8,16,36,12,7],
+    moon_hare:[15,31,39,24,10,34,4,0],
+    storm_ram:[30,47,44,14,19,35,13,14],
+    autumn_stag:[33,31,34,45,17,27,18,13],
+    ember_squirrel:[12,27,41,25,8,32,6,0]
   }[id];
   const short=rabbit||bear||squirrel, h=rise;
-  box(body,'ribs',fur,[0,0,0],[w,depth,2*z+10]);
+  box(body,'ribs',fur,[0,0,0],[w,depth,2*z+3]);
   box(body,'rump',fur,[0,leopard?3:0,-z],[w*(rabbit?1.28:.97),depth*.94,24],[8]);
   box(body,'chest',fur,[0,1,z],[w*(tiger?1.12:.94),depth+3,23],[-7]);
   box(body,'bib',belly,[0,-3,z+10],[w*.64,depth*.83,10],[-10]);
@@ -156,7 +157,7 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
   beam(neck,'throat',belly,[0,-4,6],[0,rise-5,reach+5],w*.53,11);
   const head=joint('head',neck,[0,rise,reach],[headPitch],(a,p,t)=>[
     (bear||squirrel?11*Math.sin(4*t)*p:0)+4*a(.4)-8*p,(mask?21:9)*a(.6),3*a()]);
-  box(head,'cranium',fur,[0,2,5],[face,bear?39:leopard?24:30,30]);
+  box(head,'cranium',fur,[0,2,5],[face,bear?40:leopard?26:30,30]);
   box(head,'chin',belly,[0,-10,9],[face*.82,9,24]);
   const snout=chin;
   box(head,'muzzle',belly,[0,-5,18+snout/2],[face*(mask?.35:.54),11,snout+4]);
@@ -220,10 +221,10 @@ for(const [id,name,fur,mark,belly,iris,links,build] of land){
       const shade=bear||mask?mark:fur;
       const len=deer?54:mask?22:rabbit?(front?24:28):short?26:leopard?28:36;
       const width=deer?8:bear?22:rabbit&&!front?21:leopard||mask?10:15;
-      const knee=[0,-len*.49,front?-5:rabbit?13:7];
+      const knee=[0,-len*.49,front?-5:rabbit?13:deer?11:8];
       beam(leg,'thigh',shade,[0,1,0],knee,width,width+2);
-      const shin=joint('shin_'+(front?'f':'h')+tag,leg,knee,[],(a,p)=>[(front?-13:15)*a(.5)+(rabbit&&!front?-28:10)*p]);
-      const end=[0,tuck?0:-len*.51,tuck?18:front?6:-8];
+      const shin=joint('shin_'+(front?'f':'h')+tag,leg,knee,[],(a,p)=>[(front?-13:15)*(rabbit?1:stride)*a(.5)+(rabbit&&!front?-28:10)*p]);
+      const end=[0,tuck?0:-len*.51,tuck?18:front?6:deer?-12:-8];
       beam(shin,'calf',shade,[0,0,0],end,width*.78,width*.74);
       const [x,y,u]=end, foot=rabbit&&!front?27:deer?11:16;
       box(shin,'paw',deer||ram?ink:belly,[0,y,u+3],[width+2,8,foot]);
@@ -282,10 +283,10 @@ for(const [id,name,coat,trim,breast,iris] of sky){
   const moth=id==='lunar_moth', bat=id==='garnet_bat', puff=id==='frost_puffin',
     macaw=id==='sapphire_macaw', flamingo=id==='dawn_flamingo', peacock=id==='royal_peacock', hum=id==='citrine_hummingbird';
   const [width,reach,torso,depth,sweep,flap]={
-    sapphire_macaw:[35,44,62,32,8,34],frost_puffin:[44,16,35,54,0,18],
-    dawn_flamingo:[31,30,48,26,27,15],royal_peacock:[34,21,50,37,44,9],
-    citrine_hummingbird:[18,32,36,20,39,47],lunar_moth:[15,36,47,15,2,27],
-    garnet_bat:[23,48,36,28,-14,39]
+    sapphire_macaw:[34,49,56,34,12,32],frost_puffin:[41,16,37,51,3,18],
+    dawn_flamingo:[30,32,53,25,31,15],royal_peacock:[36,23,53,38,40,9],
+    citrine_hummingbird:[19,34,38,21,33,36],lunar_moth:[16,40,45,15,4,27],
+    garnet_bat:[24,51,39,27,-10,36]
   }[id];
   box(body,'mantle',coat,[0,1,0],[width,depth,torso],[8]);
   box(body,'breast',breast,[0,-7,6],[width*.83,depth*.78,torso*.85],[8]);
@@ -341,7 +342,7 @@ for(const [id,name,coat,trim,breast,iris] of sky){
   for(const s of sides){
     const side=left(s), base=moth?39:hum?49:puff?-62:peacock?-32:bat?26:12;
     const wing=joint('wing_'+side,body,[s*(width*.5-4),6,5],[0,s*sweep,s*base],
-      (a,p,t)=>[3*a(),s*6*p,s*(flap*(hum?Math.sin(2*t)*a(1.57)/2:a())+(bat?-19:14)*p)]);
+      (a,p,t)=>[3*a(),s*6*p,s*(flap*(hum?2*Math.cos(t)*a():a())+(bat?-19:14)*p)]);
     const wrist=joint('wrist_'+side,wing,[s*reach,0,0],[0,s*12,-s*10],(a,p)=>[0,s*6*a(.4),s*18*a(.65)]);
     box(wing,'leading',coat,[s*reach*.5,0,0],[reach+7,11,22]);
     beam(wrist,'spar',trim,[0,0,0],[s*reach,-2,-6],7,8);
@@ -410,10 +411,10 @@ for(const [id,name,skin,belly,accent] of water){
     ray=id==='eclipse_ray',saw=id==='sawtooth_shark',betta=id==='lotus_betta',angler=id==='lantern_angler';
   const whale=orca||horn;
   const [width,height,length,span,tailBeat]={
-    aurora_orca:[51,47,80,34,11],glacier_narwhal:[40,38,66,23,6],
-    coral_axolotl:[34,22,53,0,7],eclipse_ray:[70,12,58,79,4],
-    sawtooth_shark:[36,26,78,39,13],lotus_betta:[18,52,50,20,16],
-    lantern_angler:[70,61,45,19,5]
+    aurora_orca:[49,44,72,39,10],glacier_narwhal:[39,36,69,26,7],
+    coral_axolotl:[35,23,55,0,7],eclipse_ray:[64,13,54,84,4],
+    sawtooth_shark:[33,25,74,41,11],lotus_betta:[17,46,51,22,14],
+    lantern_angler:[65,57,48,21,5]
   }[id];
   box(body,'core',skin,[0,0,0],[width,height,length]);
   box(body,'abdomen',belly,[0,-height*.38,2],[width*.91,height*.38,length*.9]);
@@ -515,8 +516,15 @@ for(const [id,name,skin,belly,accent] of water){
   let parent=body;
   const count=ray?9:angler?3:betta?4:6;
   for(let k=0;k<count;k++){
-    const b=joint('tail_'+k,parent,k?[0,0,-11]:[0,0,-25],[],(a,p)=>whale?[tailBeat*a(.55*k)+4*p,0]:[2*a(),tailBeat*a(.55*k)+4*p]);
-    const d=ray?10-k:1-k*.86/count;
+    // Each local hinge contributes only the change in bend along the spine.
+    const b=joint('tail_'+k,parent,k?[0,0,-11]:[0,0,-length*.5+7],[],(a,p,t)=>{
+      const phase=.52*k;
+      // A second harmonic delays the tip without a constant sideways bias.
+      const delayed=a(Math.PI/2)*(1+2*Math.cos(t))*.5;
+      const bend=tailBeat*(a()*Math.cos(phase)-delayed*Math.sin(phase))+3*p;
+      return whale?[bend,0]:[1.5*a(),bend];
+    });
+    const d=ray?10-k:1-.82*(k/count)**1.16;
     box(b,'back',skin,[0,0,-5.5],[ray?d:width*d,ray?d:height*d,16]);
     box(b,'stripe',belly,[0,-(ray?d:height*d)*.39,-5.5],[ray?d*.7:width*d*.8,ray?d*.4:height*d*.42,16.5]);
     parent=b;
@@ -536,8 +544,8 @@ for(const [id,name,skin,belly,accent] of water){
 // Winter event. The courier waddles and salutes. The stag rears and opens its wings.
 {
   const {body,joint,box,beam,eyes,finish}=rig('snow_postman','Chim Cánh Cụt Đưa Thư');
-  box(body,'coat',navy,[0,-6,0],[44,51,36]);
-  box(body,'belly',snow,[0,-8,14],[34,43,16]);
+  box(body,'coat',navy,[0,-6,0],[46,49,38]);
+  box(body,'belly',snow,[0,-8,14],[36,42,17],[-6]);
   box(body,'scarf',red,[0,16,1],[49,10,42]);
   const scarf=joint('scarf',body,[-19,14,-14],[],a=>[25*a(),6*a()]);
   for(let k=0;k<5;k++)box(scarf,'knit'+k,k%2?bone:red,[0,-3-k*6,-3-k*5],[10,9,9],[-25]);
@@ -564,12 +572,12 @@ for(const [id,name,skin,belly,accent] of water){
 }
 {
   const {body,joint,box,beam,eyes,finish}=rig('winter_monarch','Tuần Lộc Thiên Quang');
-  box(body,'ribs',snow,[0,0,0],[40,42,91]);
+  box(body,'ribs',snow,[0,0,0],[39,40,94]);
   box(body,'saddle',red,[0,17,-7],[44,13,48]);
   box(body,'blanket',jade,[0,13,-7],[46,12,55]);
   box(body,'chest',bone,[0,4,36],[44,47,28],[-15]);
   const neck=joint('neck',body,[0,10,37],[-15],(a,p)=>[9*a()+30*p,5*a()]);
-  beam(neck,'mane',snow,[0,0,0],[0,45,25],31,30);
+  beam(neck,'mane',snow,[0,0,0],[0,45,25],29,28);
   beam(neck,'ruff',bone,[0,0,8],[0,35,36],25,21);
   box(neck,'collar',red,[0,22,18],[36,12,43],[30]);
   const head=joint('head',neck,[0,44,25],[14],(a,p)=>[6*a()-18*p,11*a()]);
@@ -601,7 +609,7 @@ for(const [id,name,skin,belly,accent] of water){
       const leg=joint((front?'fore_':'hind_')+tag,body,[s*14,-9,front?34:-33],[],(a,p)=>[(front?1:-1)*s*27*a()+(front?-28:27)*p]);
       const k=front?-8:9;
       beam(leg,'thigh',snow,[0,0,0],[0,-28,k],16,19);
-      const shin=joint('shin_'+leg,leg,[0,-27,k],[],(a,p)=>[12*a(.4)+(front?61:0)*p]);
+      const shin=joint('shin_'+leg,leg,[0,-28,k],[],(a,p)=>[s*(front?-12:12)*a(.4)+(front?61:0)*p]);
       beam(shin,'calf',bone,[0,0,0],[0,-25,-k],11);
       box(shin,'cuff',red,[0,-19,-k*.8],[14,9,15]);
       box(shin,'boot',gold,[0,-24,-k],[16,6,16]);

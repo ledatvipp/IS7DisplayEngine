@@ -1,160 +1,112 @@
-# LeDatHPet · LDPet Studio ✨
+# LeDatHPet · LDPet Studio
 
-![Ember Fox](docs/images/emberfox.svg)
+![Thanh Long Jade Classic trong LDPet Studio, dựng từ 154 BlockDisplay](docs/images/cover.png)
 
-LeDatHPet là ecosystem tạo pet 3D animated cho IS7MC. V2 dùng **`.ldpet` ZIP + JSON**, renderer Java **100% PacketEvents virtual Display Entity**, và một Studio/SDK/plugin tích hợp cùng contract.
+Tạo pet từ các khối Minecraft, chỉnh chuyển động trong trình duyệt rồi đưa cùng tệp `.ldpet` lên Paper. Plugin dùng PacketEvents để gửi từng khối đến người xem. Người chơi Java có thể dùng client vanilla, không cần cài mod hay gói tài nguyên riêng.
 
-> ⚠️ Repository đang ở integrated vertical slice. Các gate cần Minecraft server/client thật được đánh dấu minh bạch trong [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+**[Mở bộ mẫu](assets/archives) · [Tra ID và động tác](docs/COMPANIONS.md) · [Xem kết quả thử nghiệm](IMPLEMENTATION_STATUS.md)**
 
-## 🧭 Kiến trúc
+## 🎨 Mở pet đầu tiên trong Studio
 
-![Architecture](docs/images/architecture.svg)
-
-- `engine-api` — contract vector, quaternion, transform, model, animation
-- `engine-core` — compiler, FK math, clip player, ZIP+JSON archive validator
-- `engine-paper` — plugin LeDatHPet và PacketEvents virtual renderer
-- `engine-tools` — CLI validate, inspect, pack
-- `studio` — Three.js local editor và `.ldpet` exporter
-
-## 🚀 Build
-
-### Java
+Bạn chỉ cần Node.js và npm để thử trên máy. Mở PowerShell ở thư mục gốc của repo rồi chạy hai lệnh sau.
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
-.\gradlew.bat clean test
-.\gradlew.bat :engine-paper:build
-```
-
-### Studio
-
-```powershell
-npm install --prefix studio
-npm run build --prefix studio
+npm ci --prefix studio
 npm run dev --prefix studio
 ```
 
-## 📦 Asset `.ldpet`
+1. Mở địa chỉ local do Vite in ra. Nhấn **Mở asset** và chọn [Jade Classic](assets/archives/jade_classic.ldpet) trong thư mục `assets/archives/`.
+2. Chọn **Iso** để xem toàn thân. Trong **Animation**, chọn clip có đuôi `_glide` rồi nhấn **▶**.
+3. Dừng ở tư thế muốn sửa. Chọn xương trong **Hierarchy**, chỉnh góc xoay rồi nhấn **＋ Key** để lưu tư thế tại thời điểm đó.
+4. Nhấn **Export .ldpet**, lưu thành bản riêng và mở lại để kiểm tra. Dùng **PNG** nếu bạn muốn lấy ảnh từ đúng góc camera hiện tại.
 
-Archive bắt buộc có:
+![Giao diện Studio với cây xương bên trái, Thanh Long ở giữa và timeline phía dưới](docs/images/studio-workspace.png)
 
-```text
-manifest.json
-model.json
-```
+*Ảnh chụp Studio khi mở Jade Classic. Mẫu này có 27 xương và 154 khối. [Jade Dragon](assets/archives/jade_dragon.ldpet) là bản cuộn mình với 32 xương và 190 khối.*
 
-Tải mẫu [Jade Dragon](assets/archives/jade_dragon.ldpet), [Sky Dragon](assets/archives/sky_dragon.ldpet) hoặc [Ember Fox](assets/archives/emberfox.ldpet). Chọn **Mở asset** trong Studio rồi chọn file `.ldpet`.
+## 📐 Chỉnh dáng và kiểm tra khớp
+
+![Hổ Thái Dương trong Studio ở ba góc chính diện, ngang và từ trên xuống](docs/images/proportions.png)
+
+| Góc nhìn | Điều cần kiểm tra |
+|---|---|
+| **Front** | Vai có rộng hơn hông đúng ý không? Hai chân có nằm dưới vai không? |
+| **Side** | So chiều dài mõm, thân và đuôi. Kéo timeline đến lúc chân vươn xa nhất để xem khớp gối. |
+| **Top** | Kiểm tra độ thuôn từ ngực đến đuôi, độ mở hai cánh và phần giao giữa các đốt. |
+| **Rear / Bottom** | Tìm khe sáng dưới bụng, sau gáy và ở gốc đuôi khi pet đổi hướng. |
+
+Đặt điểm xoay ngay tại khớp. Nếu hai phần tách khi xoay, hãy chỉnh điểm nối hoặc kéo dài đầu khối vào khớp một chút. Sau đó kiểm tra cả `base` và `full` trong game. Một chi tiết trang trí có thể che khe hở ở mức `full`.
+
+[Hướng dẫn Studio](docs/STUDIO.md) · [Trục và điểm xoay](docs/COORDINATES.md) · [Cách hoạt động của clip](docs/ANIMATION.md)
+
+## 🐾 24 linh thú trong Minecraft
+
+Ảnh chụp từng mẫu ở mức `full` bằng client Java 1.21.11 trên Paper 132. Số màu vàng là số BlockDisplay của mẫu. Ảnh được cắt và căn riêng để dễ xem, nên kích thước giữa các ô không cùng tỷ lệ.
+
+![Bộ 24 pet trong Minecraft, từ Hổ Thái Dương đến Tuần Lộc Thiên Quang](docs/images/companions.png)
+
+Mỗi mẫu có hai clip lặp là `idle` và `glide`. Lệnh `roar` phát động tác riêng một lần rồi trở về `idle`. Tên lệnh dùng chung cho mọi loài, kể cả chim và cá.
+
+| 🎬 Video trong game · 11 giây | Chi tiết nên xem |
+|---|---|
+| [Chim Ruồi](docs/images/minecraft-1.21.11/citrine_hummingbird.mp4) | Nhịp đập cánh và cú lao tới |
+| [Cá Voi Sát Thủ](docs/images/minecraft-1.21.11/aurora_orca.mp4) | Sóng chuyển động dọc đuôi khi thân nghiêng |
+| [Chim Cánh Cụt Đưa Thư](docs/images/minecraft-1.21.11/snow_postman.mp4) | Cánh vẫy chào và khăn choàng |
+| [Tuần Lộc Thiên Quang](docs/images/minecraft-1.21.11/winter_monarch.mp4) | Hai chân trước co lại khi chồm lên |
+
+**Xem thêm Thanh Long** · [Jade Dragon](docs/images/minecraft-1.21.11/coiled.mp4) · [Jade Classic](docs/images/minecraft-1.21.11/classic-motion.mp4). Đầu video Jade Dragon có khoảng 1,6 giây lặp hình.
+
+## 🧪 Thử trên Paper 1.21.11
+
+Dùng JDK 21 và một máy chủ thử nghiệm riêng. Từ thư mục gốc, chạy Gradle để kiểm thử, tạo JAR và cài CLI cục bộ.
 
 ```powershell
-.\gradlew.bat :engine-tools:installDist
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat pack assets\models\emberfox.json assets\archives\emberfox.ldpet
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\emberfox.ldpet
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\sky_dragon.ldpet
-.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\jade_dragon.ldpet
+.\gradlew.bat :engine-core:test :engine-paper:build :engine-tools:installDist
+.\engine-tools\build\install\engine-tools\bin\engine-tools.bat validate assets\archives\sun_tiger.ldpet
 ```
 
-Archive loader chặn path traversal, duplicate entry, file mở rộng quá giới hạn, entry ngoài JSON và zip expansion vượt 16 MiB.
-
-## 🎨 Studio
-
-Mở Studio bằng `npm run dev --prefix studio`. Editor có hierarchy bone → part, import/export `.ldpet`, Three.js transform gizmo, camera preset Front/Side/Top/Iso, timeline playback và rotation keyframe cơ bản. File Studio export được dùng trực tiếp với CLI và plugin, không cần sửa Java hay build lại JAR.
-
-### Ảnh chụp thật từ Studio
-
-Các ảnh dưới đây được tải trực tiếp từ nút **PNG** trong viewport Three.js sau khi mở các sample `.ldpet`.
-
-### 📸 Trong Minecraft Java 1.21.11
-
-![22 pet và hai linh thú Giáng sinh chụp trong Minecraft](docs/images/minecraft-1.21.11/winter.png)
-
-[Danh sách model và động tác](docs/COMPANIONS.md) · [Chim cánh cụt đưa thư](docs/images/minecraft-1.21.11/snow_postman.mp4) · [Tuần lộc Thiên Quang](docs/images/minecraft-1.21.11/winter_monarch.mp4)
-
-Ảnh ghép từ client Java vanilla. Sau khi chụp, gốc ria gấu mèo được đưa sâu hơn vào mõm để giữ tiếp xúc ở 5 Hz.
-
-**Xem video** · [Thanh Long 190 khối](docs/images/minecraft-1.21.11/coiled.mp4) · [Jade Classic 154 khối](docs/images/minecraft-1.21.11/classic-motion.mp4)
-
-Mỗi video dài 26 giây. Xem góc ngang, dưới bụng và cận hàm. Đầu clip 190 khối có khoảng 1,6 giây lặp hình. [Kết quả kiểm tra](IMPLEMENTATION_STATUS.md) ghi rõ giới hạn khi đo.
-
-#### 🐉 Jade Dragon · Thanh Long
-
-[Thanh Long](assets/archives/jade_dragon.ldpet) có 32 xương, 190 khối và 22 đốt thân. [Bộ 22 pet](docs/COMPANIONS.md) kèm ID để thử trong game, số khối từng mức chi tiết và hướng dẫn kiểm tra chuyển động.
-
-##### Jade Classic · phiên bản trong ảnh Studio
-
-![Thanh Long trong Studio, góc ba phần tư](docs/images/jade-dragon-studio-iso.png)
-
-[Mở ảnh mẫu](docs/images/jade-dragon-concept-sheet.png) · [Tải Jade Classic](assets/archives/jade_classic.ldpet) · [Xem ba chuyển động trong Studio](docs/images/jade-dragon-studio.mp4)
-
-Thân uốn qua 17 đốt, bụng bằng sa thạch sáng, đầu có sừng phân nhánh, râu vàng và hàm chuyển động riêng. Mẫu dài khoảng **3,16 block**, cao **1,08 block** ở tư thế nghỉ. Bản chi tiết dùng 27 xương và 154 khối để giữ từng móng, răng và nhánh đuôi.
-
-Chọn **Iso** để xem toàn thân hoặc **Side** để kiểm tra đường cong. Trong danh sách Animation, chọn clip có đuôi `_idle` (lơ lửng), `_glide` (lướt) hoặc `_roar` (gầm) rồi nhấn **▶**. Video trên được ghi từ timeline Studio.
-
-![Đường cong của thân và đuôi nhìn ngang](docs/images/jade-dragon-studio-side.png)
-
-[Chính diện](docs/images/jade-dragon-studio-front.png) · [Phía sau](docs/images/jade-dragon-studio-rear.png) · [Từ trên](docs/images/jade-dragon-studio-top.png) · [Dưới bụng](docs/images/jade-dragon-studio-bottom.png) · [Giao diện Studio](docs/images/jade-dragon-studio-editor.png)
-
-#### Concept trước khi dựng Sky Dragon
-
-Sky Dragon được bắt đầu bằng một ảnh concept để khóa silhouette. Các điểm nối bắt buộc phải chồng mép gồm cổ → đầu, vai → cánh, thân → chân và thân → đuôi. Quả cầu sáng là hiệu ứng bay quanh pet, không phải bộ phận cơ thể.
-
-![Concept Sky Dragon liền khối](docs/images/sky-dragon-concept.png)
-
-#### Kết quả Studio sau khi bám concept
-
-Ảnh dưới đây là preview thật từ Studio sau khi import archive đã chỉnh. Thân và các khớp được thu gọn để không còn khoảng hở giữa các đoạn.
-
-![Sky Dragon cohesive preview trong LDPet Studio](docs/images/sky-dragon-studio-cohesive.png)
-
-Studio hiện dùng texture block vanilla Minecraft 1.21.11 cho blockState trong sample, gồm concrete, bone block, froglight, sea lantern và polished blackstone. Texture được lọc nearest để giữ đúng pixel art.
-
-![Sky Dragon với texture block Minecraft trong LDPet Studio](docs/images/sky-dragon-studio-textured.png)
-
-| Góc Iso | Góc Front |
-|---|---|
-| ![Ember Fox trong LDPet Studio, góc Iso](docs/images/emberfox-studio-iso.png) | ![Ember Fox trong LDPet Studio, góc Front](docs/images/emberfox-studio-front.png) |
-
-| Sky Dragon, góc Iso | Sky Dragon, góc Front |
-|---|---|
-| ![Sky Dragon trong LDPet Studio, góc Iso](docs/images/sky-dragon-studio-iso.png) | ![Sky Dragon trong LDPet Studio, góc Front](docs/images/sky-dragon-studio-front.png) |
-
-Tài liệu chi tiết nằm ở [`docs/STUDIO.md`](docs/STUDIO.md), [`docs/SDK.md`](docs/SDK.md) và [`docs/FORMAT.md`](docs/FORMAT.md).
-
-## 🛰️ Packet-only plugin
-
-Đặt JAR engine và PacketEvents 2.11.2 trong `plugins/`, đặt `.ldpet` vào `plugins/LeDatHPet/model/` rồi khởi động server thử nghiệm. Dùng tài khoản có quyền `ldpet.admin`. Sau khi spawn, lùi ra vài block và thay `<uuid>` bằng mã vừa nhận. Lệnh `/ldpet reload` đọc lại thư mục model.
+1. Khi máy chủ đang tắt, đặt `engine-paper/build/libs/IS7DisplayEngine-0.1.0.jar` và PacketEvents 2.11.2 vào `plugins/`. Bỏ qua JAR có đuôi `-sources.jar`.
+2. Tạo thư mục `plugins/LeDatHPet/model/` và chép [sun_tiger.ldpet](assets/archives/sun_tiger.ldpet) vào đó. Đây là đường dẫn của plugin thử nghiệm trong repo.
+3. Khởi động Paper, vào game với quyền `ldpet.admin` và chạy hai lệnh dưới đây. Lùi lại vài block để thấy toàn thân.
 
 ```text
-/ldpet reload
 /ldpet list
-/ldpet spawn is7mc:jade_dragon full
+/ldpet spawn is7mc:sun_tiger full
+```
+
+Thay `<uuid>` bằng mã trả về khi tạo pet. Chạy từng lệnh để quan sát chuyển động trước khi xóa.
+
+```text
 /ldpet clip <uuid> glide
 /ldpet clip <uuid> roar
 /ldpet stats
 /ldpet remove <uuid>
 ```
 
-Renderer chỉ gửi virtual spawn, metadata và destroy packet cho viewer. Source không gọi `World.spawnEntity`, không tạo Bukkit Display entity và không có real-entity fallback khi PacketEvents thiếu.
+Đổi `full` thành `base` ở lệnh tạo để thử ít khối hơn. Sau khi thay tệp model, dùng `/ldpet reload` rồi tạo lại pet. Nếu ID chưa xuất hiện, kiểm tra ID bên trong archive bằng lệnh `inspect` của [CLI](docs/SDK.md).
 
-## ✅ Kiểm thử hiện tại
+## 🧩 Từ Studio đến client
 
-```text
-:engine-core:test                 PASS
-:engine-paper:compileJava         PASS
-:npm run build --prefix studio    PASS
-CLI pack + inspect .ldpet          PASS
+```mermaid
+flowchart LR
+  A[Studio · Three.js] --> B[.ldpet · ZIP + JSON]
+  B --> C[CLI · kiểm tra]
+  B --> D[Paper · nạp model]
+  D --> E[PacketEvents]
+  E --> F[Client Java · hiển thị]
 ```
 
-Đã kiểm tra BlockDisplay trên Paper 1.21.11 build 132, PacketEvents 2.11.2 và một client Java vanilla. Chưa thử tự đổi LOD theo khoảng cách, tải B0–B8, Folia, Purpur, Geyser và Bedrock.
+Mỗi archive chứa `manifest.json`, `model.json` và các clip nhúng trong `animations/` nếu có. CLI và plugin dùng chung trình đọc Java. Khi đổi hình dáng hoặc clip, bạn chỉ cần xuất lại archive.
 
-## 📚 Tài liệu
+| Bạn muốn… | Xem tại |
+|---|---|
+| Viết công cụ tạo model | [Định dạng](docs/FORMAT.md) · [Ví dụ tạo 24 pet](studio/tools/companion-collection.mjs) |
+| Kiểm tra packet và vòng đời display | [Giao thức](docs/PACKET_PROTOCOL.md) · [Mã plugin](engine-paper) |
+| Đánh giá tải và chọn môi trường | [Hiệu năng](docs/PERFORMANCE.md) · [Tương thích](docs/COMPATIBILITY.md) |
+| Chạy lại phép thử và tạo ảnh | [Quy trình và thông số](docs/COMPANIONS.md) · [Kết quả](IMPLEMENTATION_STATUS.md) |
 
-- [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md)
-- [`docs/PACKET_PROTOCOL.md`](docs/PACKET_PROTOCOL.md)
-- [`docs/ANIMATION.md`](docs/ANIMATION.md)
-- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)
-- [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md)
-- [`plan.md`](plan.md)
+### Phạm vi đã kiểm tra
 
-## 📄 License
+Đã thử BlockDisplay với một client vanilla trên Paper 1.21.11 build 132 và PacketEvents 2.11.2. Studio dùng màu dự phòng khi thiếu texture. Hãy đối chiếu màu cuối trong game. Việc kiểm tra các hộp giao nhau không loại trừ mọi khe sáng hoặc hiện tượng xuyên khối.
 
-Chưa chốt license pháp lý. Asset mẫu trong repo là nội dung nguyên bản.
+Chưa xác nhận FPS khi đông người, tự đổi mức chi tiết theo khoảng cách, Purpur, Folia, Velocity hay Bedrock. Theo dõi [kế hoạch V2](plan.md) để biết các mốc còn lại. Repo chưa công bố giấy phép sử dụng.
