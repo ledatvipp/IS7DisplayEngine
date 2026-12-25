@@ -66,16 +66,17 @@ function rig(id,displayName){
     for(const b of bones){
       const root=b.id==='root';
       const grounded=['pounce','stalk','munch','reach','leap','charge','bow','nibble','wave','rear'].includes(act);
-      if(label==='idle'&&grounded&&/^(root|body|fore_|hind_|shin_|foot_)/.test(b.id))continue;
+      if(label==='idle'&&grounded&&/^(fore_|hind_|shin_|foot_)/.test(b.id))continue;
       if(!root&&!motions.has(b.id))continue;
       const keys=Array.from({length:25},(_,i)=>{
         // Start and finish one-shot gestures at rest, without slowing looping gaits.
         const u=i/24, t=Math.PI*2*(action?u*u*(3-2*u):u), pulse=Math.sin(t/2)**4;
-        const wave=(phase=0)=>strength*(Math.sin(t-phase)+Math.sin(phase));
+        const idleScale=label==='idle'&&grounded&&b.id==='body'?0.42:1;
+        const wave=(phase=0)=>strength*idleScale*(Math.sin(t-phase)+Math.sin(phase));
         const jump=act==='leap'||act==='pounce'||act==='breach';
         const recoil=pulse*(1-1.8*Math.sin(t)), step=(1-Math.cos(t))/2;
         const y=action?(jump?26:act==='rear'?19:act==='dive'?-12:4)*pulse:
-          label==='idle'?1.5*Math.sin(t):lift*step;
+          label==='idle'?(grounded?1.1*(1-Math.cos(t)):2.2*Math.sin(t)):lift*step;
         const value=root?[0,y,action?travel*recoil:label==='idle'?0:travel*Math.sin(t)].map(n=>n/100):
           new Quaternion(...b.rotation).multiply(rotate(...motions.get(b.id)(wave,action?pulse:0,t))).normalize().toArray();
         return {t:durationSeconds*i/24,value};
@@ -87,7 +88,11 @@ function rig(id,displayName){
   function finish(){
     for(const part of parts)if(/_(catch|pupil|nostril|lower|tuft|tongue|claw\d|stem|inner|boot|cuff|quill_trim|crown\d)$/.test(part.id))
       part.lodGroup='detail';
-    const clips=[clip('idle',3+period*.5,.24),clip('glide',period,1),clip('roar',1.2+period*.5,.56)];
+    const clips=[clip('idle',2.8+period*.45,.54),clip('glide',period,1),clip('roar',1.2+period*.5,.62)];
+    if(['eclipse_ray','lotus_betta','lantern_angler','snow_postman','winter_monarch'].includes(id)){
+      console.log('skip flagship (owned by ldpet-v4):',id);
+      return;
+    }
     const model={schemaVersion:1,id:'is7mc:'+id,displayName,units:'block',basis:'engine_y_up_z_forward',
       bones,parts,animations:clips.map(c=>c.id)};
     assert.equal(new Set(parts.map(p=>p.id)).size,parts.length,id);
@@ -110,7 +115,7 @@ function rig(id,displayName){
       dive:[41*p,0,0],balance:[0,13*p,-10*p],display:[-8*p,30*turn,0],
       dart:[26*p,0,8*turn],flutter:[-12*p,29*turn,18*p],swoop:[31*turn,15*p,-38*p],
       breach:[-48*turn,0,21*p],spiral:[-17*p,9*turn,55*p],paddle:[-4*p,26*turn,9*p],
-      surf:[-12*p,10*p,39*turn],slash:[0,54*turn,0],flare:[0,49*p,15*turn],
+      surf:[-12*p,10*p,39*turn],slash:[0,54*turn,0],flare:[-8*p,-23*p,12*turn],
       snap:[-17*turn,0,0],wave:[-8*p,12*p,9*p],rear:[-38*p,0,0]
     }[act];
     return [pitch*w()+pose[0],pose[1],roll*w(.2)+pose[2]];
@@ -395,26 +400,182 @@ for(const [id,name,coat,trim,breast,iris] of sky){
 }
 
 
+// Manta: the outer wing trails the shoulder and carries the luminous leading edge.
+{
+  const {body,joint,box,beam,eyes,finish}=rig('eclipse_ray','Cá Đuối Nhật Thực');
+  const midnight='blue_terracotta';
+  box(body,'disc',midnight,[0,0,0],[53,17,72]);
+  box(body,'keel',ice,[0,-6,4],[46,12,64]);
+  box(body,'brow',navy,[0,2,24],[62,17,31]);
+  box(body,'mask',midnight,[0,1,37],[49,14,11]);
+  box(body,'smile',ink,[0,-5,42],[23,3,3]);
+  box(body,'lip',snow,[0,-8,38],[31,5,11]);
+  eyes(body,17,4,42,8,glow);
+  box(body,'umbra',ink,[0,9,0],[26,3,26],[0,45]);
+  for(let i=0;i<8;i++){
+    const a=Math.PI*i/4;
+    box(body,'corona'+i,i===0?lamp:gold,[16*Math.sin(a),10.6,16*Math.cos(a)],[14,3,3],[0,45*i],true);
+  }
+  for(const s of sides){
+    const side=left(s);
+    const horn=joint('horn_'+side,body,[s*24,-2,32],[],(a,p)=>[8*a(.3)-19*p,s*9*p]);
+    beam(horn,'curl',cyan,[0,0,0],[s*6,-2,17],11,12);
+    beam(horn,'tip',ice,[s*6,-2,16],[s*3,6,27],8,9);
+    beam(body,side+'_chevron',glow,[s*15,10,24],[s*27,7,15],4,3,true);
+    const fin=joint('fin_'+side,body,[s*21,1,0],[0,0,s*7],(a,p)=>[3*a(),0,s*(22*a()+17*p)]);
+    const tip=joint('tip_'+side,fin,[s*48,0,-6],[0,0,s*9],(a,p)=>[0,0,s*(18*a(.84)-12*p)]);
+    for(let i=0;i<9;i++){
+      const outer=i>=4, wing=outer?tip:fin;
+      const x=s*((outer?i-4:i)*12+5);
+      const front=35-5.7*i-(outer?2:0), back=-39+2.3*i;
+      const z=(front+back)/2+(outer?6:0), chord=front-back;
+      const depth=13-i*1.05;
+      box(wing,'web'+i,i<4?navy:midnight,[x,0,z],[15,depth,chord],[0,s*6]);
+      box(wing,'edge'+i,i===8?glow:cyan,[x,.3,z+chord*.5],[16,depth+1,10],[0,s*25]);
+      if(i<7){
+        box(wing,'ventral'+i,ice,[x,-depth*.42,z],[14,4,chord*.76],[0,s*7],true);
+        box(wing,'star'+i,i%3===0?glow:ice,[x,depth*.5,z+5-i],[5,2,5],[0,45],true);
+      }
+    }
+  }
+  let parent=body;
+  for(let i=0;i<8;i++){
+    const tail=joint('tail_'+i,parent,[0,0,i?-14:-32],[i<3?-5:5],(a,p)=>[4*a(i*.47),8*a(i*.6)+2*p]);
+    const width=10-i;
+    box(tail,'spine',i===7?glow:midnight,[0,0,-7],[width,width,17]);
+    if(i%2===0)box(tail,'band',gold,[0,0,-9],[width+1,width+1,3],[],true);
+    parent=tail;
+  }
+  finish();
+}
+
+// Halfmoon betta. The rays of each half fan share one hinge at the caudal peduncle.
+{
+  const {body,joint,box,beam,eyes,finish}=rig('lotus_betta','Cá Xiêm Sen');
+  const rose='magenta_concrete', blush='pink_wool';
+  box(body,'flank',plum,[0,0,1],[24,32,48]);
+  box(body,'belly',blush,[0,-10,6],[21,16,37]);
+  const head=joint('head',body,[0,1,19],[],(a,p)=>[4*a(.3)-9*p,7*a()]);
+  box(head,'cap',rose,[0,1,9],[28,29,25]);
+  box(head,'chin',pink,[0,-7,15],[25,15,21]);
+  box(head,'nose',blush,[0,-4,22],[16,8,10]);
+  box(head,'lip',plum,[0,-4,27],[8,2,3]);
+  eyes(head,9,6,22,8,gold);
+  for(const s of sides){
+    const side=left(s);
+    box(head,side+'_gill',pink,[s*12,0,3],[6,21,12],[-19]);
+    box(head,side+'_temple',ink,[s*13.6,6,17],[2,10,10]);
+    box(head,side+'_fleck',lamp,[s*14.7,8,18],[1,4,4],[],true);
+    for(let i=0;i<5;i++){
+      box(body,side+'_scale'+i,i===0?gold:rose,[s*11.8,5-i,12-6*i],[2,9,6],[-28],true);
+      box(body,side+'_glint'+i,blush,[s*12,10-i,12-6*i],[2,3,4],[-28],true);
+    }
+    const fin=joint('fin_'+side,body,[s*10,-3,16],[],(a,p)=>[11*a(.5),-s*(16*a()+25*p),0]);
+    for(let i=0;i<4;i++){
+      beam(fin,'frond'+i,i%2?rose:pink,[0,0,0],[s*(16-i*2),5-i*6,-18+i*2],5,7);
+    }
+    const silk=joint('silk_'+side,body,[s*6,-12,10],[],(a,p)=>[9*a(.9)-18*p,s*5*a()]);
+    beam(silk,'ribbon',red,[0,0,0],[s*5,-20,-9],4);
+    beam(silk,'tip',blush,[s*5,-19,-8],[s*6,-34,-24],3);
+    const veil=joint(s>0?'dorsal':'ventral',body,[0,s*10,8],[],(a,p)=>[s*(5*a(.2)+9*p)]);
+    for(let i=0;i<7;i++){
+      const end=[0,s*(15+Math.sin(i*.55)*10),-19-6*i];
+      beam(veil,'petal'+i,i%2?rose:plum,[0,-s*4,-4*i],end,5,9);
+      box(veil,'rim'+i,pink,end,[5.5,6,9],[s*21],true);
+    }
+  }
+  const tail=joint('tail_0',body,[0,0,-17],[],(a,p)=>[0,10*a(.25)-4*p]);
+  box(tail,'taper',plum,[0,0,-7],[18,24,21]);
+  const wrist=joint('tail_1',tail,[0,0,-14],[],(a,p)=>[0,12*a(.86)-8*p]);
+  box(wrist,'root',rose,[0,0,-5],[13,16,17]);
+  const fan=joint('fan',wrist,[0,0,-10],[],(a,p)=>[4*a(.4),10*a(1.4)-5*p]);
+  for(const s of sides){
+    const lobe=joint(s>0?'upper':'lower',fan,[0,0,0],[-s*6],(a,p)=>[s*(2*a(.7)+5*p)]);
+    for(let i=0;i<8;i++){
+      const angle=(6+i*10)*rad, length=56-1.25*i+3*(i%2);
+      const at=d=>[s*(i%3-1)*.75,s*d*Math.sin(angle),-d*Math.cos(angle)];
+      beam(lobe,'silk'+i,i%2?rose:plum,at(0),at(length),4,12);
+      beam(lobe,'rose'+i,pink,at(length*.64),at(length),4.8,10,true);
+      beam(lobe,'pearl'+i,i%3===0?snow:blush,at(length-4),at(length+1),5.6,10,true);
+    }
+  }
+  finish();
+}
+
+// Angler: a recessed mouth sits behind the teeth, with a mobile lower jaw.
+{
+  const {body,joint,box,beam,eyes,finish}=rig('lantern_angler','Cá Đèn Lồng');
+  const deep='blue_terracotta', teal='warped_planks';
+  box(body,'barrel',deep,[0,1,0],[51,46,51]);
+  box(body,'ridge',cyan,[0,14,-2],[39,28,38],[10]);
+  box(body,'bib',teal,[0,-15,0],[44,23,43]);
+  const head=joint('head',body,[0,0,12],[],(a,p)=>[-4*a(.4)-12*p,4*a()]);
+  box(head,'forehead',deep,[0,10,10],[58,31,29]);
+  box(head,'brow',cyan,[0,19,13],[51,20,25]);
+  box(head,'throat',ink,[0,-6,17],[48,30,22]);
+  box(head,'upper_lip',teal,[0,3,28],[46,7,10]);
+  eyes(head,16,15,26,13,lamp);
+  const jaw=joint('jaw',head,[0,-12,3],[6],(a,p,t)=>[3*a()+39*p*(1+Math.sin(t))*.65]);
+  box(jaw,'chin',cyan,[0,-6,14],[48,11,32]);
+  box(jaw,'tongue','red_terracotta',[0,-1,20],[30,5,16]);
+  box(jaw,'lip',teal,[0,-3,29],[44,7,10]);
+  for(const s of sides){
+    const side=left(s);
+    box(head,side+'_cheek',deep,[s*24,0,11],[14,34,28],[0,0,s*9]);
+    box(head,side+'_gill',cyan,[s*29,3,12],[5,21,12],[18],true);
+    box(head,side+'_gill_mark',teal,[s*31,3,11],[3,15,4],[18],true);
+    beam(head,side+'_lip',cyan,[s*22,3,28],[s*21,-16,21],7,8);
+    beam(head,side+'_ear',cyan,[s*17,20,9],[s*27,35,1],10,12);
+    for(let i=0;i<4;i++){
+      const x=s*(3+5*i);
+      beam(head,side+'_fang'+i,bone,[x,2,31],[x-s,-5-(i%2)*4,32],2.7,3,i%2===0);
+      beam(jaw,side+'_tooth'+i,bone,[x,0,28],[x-s,5+(i%2)*3,27],2.3,3,i%2===1);
+      box(body,side+'_dot'+i,i===0?lamp:glow,[s*25,10-i*3,10-9*i],[4,6-i,6-i],[],true);
+    }
+    const fin=joint('fin_'+side,body,[s*21,-4,0],[0,-s*27,0],(a,p)=>[12*a(),0,s*(16*a(.35)+19*p)]);
+    for(let i=0;i<5;i++){
+      const end=[s*(27-i*2),6-5*i,-2-i*5];
+      beam(fin,'web'+i,i%2?teal:cyan,[0,0,0],end,6,7);
+      box(fin,'tip'+i,glow,end,[5,5,6],[],true);
+    }
+  }
+  const lure=joint('lure',head,[0,24,4],[],(a,p)=>[8*a(.65)+21*p,0,11*a(.2)]);
+  const path=[[0,0,0],[0,20,2],[0,35,12],[0,41,26],[0,38,39],[0,29,45]];
+  for(let i=1;i<path.length;i++)beam(lure,'arc'+i,teal,path[i-1],path[i],4.8);
+  const bulb=joint('bulb',lure,path.at(-1),[],(a,p)=>[-14*a(1.2)-24*p,0,11*a(.7)]);
+  box(bulb,'cap',gold,[0,0,0],[9,8,9]);
+  box(bulb,'lantern',lamp,[0,-8,0],[14,14,14],[0,45]);
+  box(bulb,'spark',snow,[0,-15,0],[7,5,7],[],true);
+  let parent=body;
+  for(let i=0;i<3;i++){
+    const tail=joint('tail_'+i,parent,[0,0,i?-11:-21],[],a=>[0,10*a(.59*i)]);
+    box(tail,'taper',i===2?teal:deep,[0,0,-5],[38-12*i,34-9*i,16]);
+    parent=tail;
+  }
+  const fan=joint('fan',parent,[0,0,-11],[],a=>[0,16*a(1.7)]);
+  for(let i=-3;i<=3;i++){
+    const tip=[0,i*6,-21+Math.abs(i)*1.7];
+    beam(fan,'fin'+(i+3),i%2?teal:cyan,[0,0,0],tip,6,9);
+    box(fan,'edge'+(i+3),glow,tip,[7,7,5],[],true);
+  }
+  finish();
+}
+
 // Swimming rigs use a lateral tail wave for fish and vertical flukes for cetaceans.
 const water=[
   ['aurora_orca','Cá Voi Sát Thủ',ink,snow,cyan],
   ['glacier_narwhal','Kỳ Lân Biển',ice,snow,gold],
   ['coral_axolotl','Kỳ Giông San Hô',pink,snow,red],
-  ['eclipse_ray','Cá Đuối Nhật Thực',navy,cyan,glow],
   ['sawtooth_shark','Cá Mập Cưa',slate,silver,ice],
-  ['lotus_betta','Cá Xiêm Sen',plum,pink,red],
-  ['lantern_angler','Cá Đèn Lồng',cyan,navy,lamp]
 ];
 for(const [id,name,skin,belly,accent] of water){
   const {body,joint,box,beam,eyes,finish}=rig(id,name);
   const orca=id==='aurora_orca',horn=id==='glacier_narwhal',ax=id==='coral_axolotl',
-    ray=id==='eclipse_ray',saw=id==='sawtooth_shark',betta=id==='lotus_betta',angler=id==='lantern_angler';
+    saw=id==='sawtooth_shark';
   const whale=orca||horn;
   const [width,height,length,span,tailBeat]={
     aurora_orca:[49,44,72,39,10],glacier_narwhal:[39,36,69,26,7],
-    coral_axolotl:[35,23,55,0,7],eclipse_ray:[64,13,54,84,4],
-    sawtooth_shark:[33,25,74,41,11],lotus_betta:[17,46,51,22,14],
-    lantern_angler:[65,57,48,21,5]
+    coral_axolotl:[35,23,55,0,7], sawtooth_shark:[33,25,74,41,11]
   }[id];
   box(body,'core',skin,[0,0,0],[width,height,length]);
   box(body,'abdomen',belly,[0,-height*.38,2],[width*.91,height*.38,length*.9]);
@@ -427,31 +588,24 @@ for(const [id,name,skin,belly,accent] of water){
     box(head,'melon',skin,[0,hh*.22,21],[hw*.94,hh*.59,26],[16]);
     box(head,'blowhole',slate,[0,hh*.52,10],[8,3,5],[],true);
   }
-  if(angler){
-    box(head,'gape',ink,[0,-9,34],[hw*.8,25,6],[-5]);
-    for(const s of sides){
-      beam(head,left(s)+'_lip',navy,[s*24,-19,36],[s*25,6,36],6);
-      for(let i=0;i<6;i++)beam(head,left(s)+'_needle'+i,bone,[s*(i*4+2),3,37],[s*(i*4+1),-7-i%3*3,38],2,2,true);
-    }
-  }
-  if(ray||saw){
+  if(saw){
     for(const s of sides){
       box(head,left(s)+'_socket',skin,[s*hw*.32,hh*.42,17],[11,10,18]);
       box(head,left(s)+'_top_eye',glow,[s*hw*.34,hh*.54,22],[8,6,9]);
       box(head,left(s)+'_top_pupil',ink,[s*hw*.34,hh*.59,25],[4,6,5],[],true);
     }
   }
-  const jaw=joint('jaw',head,[0,-hh*.25,6],[],(a,p)=>[1.5*a()+(angler?36:ax?8:18)*p]);
+  const jaw=joint('jaw',head,[0,-hh*.25,6],[],(a,p)=>[1.5*a()+(ax?8:18)*p]);
   box(jaw,'mandible',belly,[0,-4,13],[hw*.9,9,33]);
   box(jaw,'mouth',ink,[0,0,16],[hw*.84,3,29]);
-  if(!ray&&!saw)eyes(head,hw*.31,hh*.18,34,angler?12:ax?9:7,angler?lamp:glow);
+  if(!saw)eyes(head,hw*.31,hh*.18,34,ax?9:7,glow);
   for(const s of sides){
     const side=left(s);
     box(head,side+'_cheek',orca?snow:accent,[s*hw*.47,1,14],[5,hh*.33,16],[10],true);
     box(head,side+'_nostril',ink,[s*4,1,35.4],[2,2,2],[],true);
     for(let i=0;i<5;i++){
       box(body,side+'_pattern'+i,i%2?belly:accent,[s*width*.49,Math.sin(i)*height*.2,6-i*7],[3,5,5],[0,0,30],true);
-      if(saw||angler){
+      if(saw){
         const x=s*(i+.4)*hw*.075;
         box(head,side+'_upper'+i,bone,[x,-hh*.32,33],[2,7+i%2*3,3],[8],true);
         box(jaw,side+'_lower'+i,bone,[x,3,27],[2,7+i%2*3,3],[-8],true);
@@ -461,12 +615,8 @@ for(const [id,name,skin,belly,accent] of water){
       box(head,side+'_patch',snow,[s*hw*.49,6,10],[6,13,26],[-19]);
       beam(body,side+'_saddle',silver,[s*17,16,0],[s*18,14,-32],9,10,true);
     }
-    if(ray)beam(head,side+'_cephalic',cyan,[s*22,0,22],[s*32,3,57],11,8);
     if(ax)box(head,side+'_blush',red,[s*18,-2,34],[8,3,4],[],true);
-    if(betta)for(let k=0;k<6;k++)
-      box(body,side+'_scale'+k,k%2?pink:violet,[s*width*.49,11-k%2*5,13-k*6],[3,9,6],[0,0,7],true);
     if(saw)for(let k=0;k<5;k++)box(body,side+'_gill'+k,ink,[s*width*.49,3,21-k*4],[4,14,2],[-25],true);
-    if(betta)for(let k=0;k<5;k++)beam(body,side+'_veil'+k,k%2?pink:red,[s*6,-13,19-k*6],[s*13,-55,-8-k*11],7,5,true);
     if(ax){
       const gill=joint('gills_'+side,head,[s*21,3,6],[],(a,p)=>[0,s*7*a(),s*12*a()]);
       for(let j=-1;j<=1;j++){
@@ -483,38 +633,30 @@ for(const [id,name,skin,belly,accent] of water){
         for(let t=-1;t<=1;t++)beam(leg,'digit'+(t+1),snow,[s*15,-11,4],[s*(21+t),-14,6+t*5],3);
       }
     }else{
-      const spread=ray?5:betta?59:orca?36:19;
-      const fin=joint('fin_'+side,body,[s*(width/2-5),-height*.18,11],[0,s*22,-s*spread],(a,p)=>[5*a(),s*7*p,s*(ray?39:betta?34:15)*a()]);
+      const spread=orca?36:19;
+      const fin=joint('fin_'+side,body,[s*(width/2-5),-height*.18,11],[0,s*22,-s*spread],(a,p)=>[5*a(),s*7*p,s*(15)*a()]);
       beam(fin,'rib',skin,[0,0,0],[s*span,0,0],7,7);
       for(let i=0;i<7;i++){
-        const x=s*i*span/6, l=(ray?58:betta?38:25)*(1-i*.11);
-        box(fin,'ray'+i,betta&&i%2?accent:skin,[x,-i*.19,-l*.43],[span*.21,6,l+4],[0,0,0]);
+        const x=s*i*span/6, l=25*(1-i*.11);
+        box(fin,'ray'+i,skin,[x,-i*.19,-l*.43],[span*.21,6,l+4],[0,0,0]);
         box(fin,'rim'+i,i%2?accent:belly,[x,-i*.19,-l*.88],[span*.2,6.6,6],[],true);
       }
     }
   }
-  if(angler){
-    for(const s of sides)beam(head,left(s)+'_brow',navy,[s*8,17,27],[s*32,32,8],12);
-    const lure=joint('lure',head,[0,hh*.41,7],[],(a,p)=>[8*a(),0,12*a(.3)]);
-    beam(lure,'base',navy,[0,0,0],[0,19,8],4);
-    beam(lure,'hook',cyan,[0,19,8],[0,21,34],4);
-    beam(lure,'line',navy,[0,21,34],[0,10,42],3);
-    box(lure,'bulb',lamp,[0,7,42],[12,13,12],[0,45]);
-  }else if(horn||saw){
+  if(horn||saw){
     for(let i=0;i<7;i++){
       const r=(horn?10:12)-i;
       box(head,'horn'+i,horn&&i%2?gold:bone,[0,horn?10+i*2:1,31+i*8],[r,r,11],[horn?-14:0,0,i*15]);
       if(saw)for(const s of sides)beam(head,left(s)+'_saw'+i,bone,[0,1,31+i*8],[s*(13-i),1,34+i*8],3);
     }
-  }else if(!ray&&!ax){
+  }else if(!ax){
     for(let k=0;k<6;k++){
-      const y=betta?28+k*3:orca?50-k*7:angler?16-k:32-k*5;
-      beam(body,'dorsal'+k,betta&&k%2?accent:skin,[0,height*.4,11-k*6],[0,height*.4+y,-5-k*6],7,8);
-      if(betta)beam(body,'ventral'+k,k%2?accent:belly,[0,-17,11-k*6],[0,-35,-22-k*6],6,8);
+      const y=orca?50-k*7:32-k*5;
+      beam(body,'dorsal'+k,skin,[0,height*.4,11-k*6],[0,height*.4+y,-5-k*6],7,8);
     }
   }
   let parent=body;
-  const count=ray?9:angler?3:betta?4:6;
+  const count=6;
   for(let k=0;k<count;k++){
     // Each local hinge contributes only the change in bend along the spine.
     const b=joint('tail_'+k,parent,k?[0,0,-11]:[0,0,-length*.5+7],[],(a,p,t)=>{
@@ -524,18 +666,17 @@ for(const [id,name,skin,belly,accent] of water){
       const bend=tailBeat*(a()*Math.cos(phase)-delayed*Math.sin(phase))+3*p;
       return whale?[bend,0]:[1.5*a(),bend];
     });
-    const d=ray?10-k:1-.82*(k/count)**1.16;
-    box(b,'back',skin,[0,0,-5.5],[ray?d:width*d,ray?d:height*d,16]);
-    box(b,'stripe',belly,[0,-(ray?d:height*d)*.39,-5.5],[ray?d*.7:width*d*.8,ray?d*.4:height*d*.42,16.5]);
+    const d=1-.82*(k/count)**1.16;
+    box(b,'back',skin,[0,0,-5.5],[width*d,height*d,16]);
+    box(b,'stripe',belly,[0,-height*d*.39,-5.5],[width*d*.8,height*d*.42,16.5]);
     parent=b;
   }
   const fan=joint('fan',parent,[0,0,-10],[],(a,p)=>whale?[12*a(2.2),0]:[0,11*a(2.2)]);
   if(ax)for(let i=0;i<count;i++)box('tail_'+i,'crest',red,[0,10-i,-6],[5,12-i,16],[],true);
-  if(ray)beam(fan,'barb',glow,[0,0,0],[0,4,-16],3);
-  else for(let i=-4;i<=4;i++){
-    const a=i*(betta?.34:ax?.11:.22),len=betta?64:ax?30:angler?16:saw?36-i*4:25+Math.abs(i)*3;
+  for(let i=-4;i<=4;i++){
+    const a=i*(ax?.11:.22),len=ax?30:saw?36-i*4:25+Math.abs(i)*3;
     const tip=[whale?Math.sin(a)*len:0,whale?0:Math.sin(a)*len,-Math.cos(a)*len];
-    beam(fan,'fin'+(i+4),betta&&i%2?pink:skin,[0,0,0],tip,whale?10:5,whale?5:10);
+    beam(fan,'fin'+(i+4),skin,[0,0,0],tip,whale?10:5,whale?5:10);
     box(fan,'edge'+(i+4),i%2?accent:belly,tip,[whale?9:6,whale?6:9,7],[],true);
   }
   finish();
