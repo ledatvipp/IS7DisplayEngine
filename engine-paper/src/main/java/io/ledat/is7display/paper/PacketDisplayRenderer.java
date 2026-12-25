@@ -18,9 +18,10 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.bukkit.entity.Player;
 
 /**
- * Packet-only virtual Display renderer supporting smooth animation playback,
- * clip crossfading, quaternion hemisphere continuity, dirty epsilon culling,
- * and shader-safe full-bright emissive blocks. Never calls World.spawnEntity.
+ * Packet-only virtual Display renderer supporting 3-tier LOD ({@code full}/{@code base}/{@code far}),
+ * atomic {@link WrapperPlayServerBundle} framing, smooth clip crossfading, quaternion hemisphere
+ * continuity, dirty epsilon culling, and shader-safe full-bright emissive blocks.
+ * Never calls {@code World.spawnEntity}.
  */
 public final class PacketDisplayRenderer {
     // 1.21.11 metadata slots
@@ -86,7 +87,7 @@ public final class PacketDisplayRenderer {
         return true;
     }
 
-    /** Advances active clip players at 10 Hz (called every 2 ticks) and sends only dirty transforms. */
+    /** Advances active clip players at 10 Hz (called every 2 ticks) and sends atomic dirty bundles. */
     public void tick() {
         double dt = 0.1; // 2 ticks at 20 TPS
         Iterator<Instance> it = instances.values().iterator();
@@ -98,6 +99,7 @@ public final class PacketDisplayRenderer {
                 continue;
             }
             if (viewer.getWorld() != inst.root.getWorld()) {
+                destroyQuiet(viewer, inst.entityIds);
                 it.remove();
                 continue;
             }
@@ -116,24 +118,43 @@ public final class PacketDisplayRenderer {
             inst.currentPose = pose;
             List<Transform> next = inst.model.evaluateDisplays(pose, inst.lodGroup);
             int count = Math.min(next.size(), inst.entityIds.size());
-            for (int i = 0; i < count; i++) {
-                Transform prev = inst.lastTransforms.get(i);
-                Transform aligned = alignHemisphere(prev, next.get(i));
-                if (!approxEquals(prev, aligned)) {
-                    sendTransformUpdate(viewer, inst.entityIds.get(i), aligned);
-                    inst.lastTransforms.set(i, aligned);
+            boolean bundleOpened = false;
+            try {
+                for (int i = 0; i < count; i++) {
+                    Transform prev = inst.lastTransforms.get(i);
+                    Transform aligned = alignHemisphere(prev, next.get(i));
+                    if (!approxEquals(prev, aligned)) {
+                        if (!bundleOpened) {
+                            send(viewer, new WrapperPlayServerBundle());
+                            bundleOpened = true;
+                        }
+                        sendTransformUpdate(viewer, inst.entityIds.get(i), aligned);
+                        inst.lastTransforms.set(i, aligned);
+                    }
+                }
+            } finally {
+                if (bundleOpened) {
+                    try { send(viewer, new WrapperPlayServerBundle()); } catch (Throwable ignored) {}
                 }
             }
         }
+    }
+
+    /** Removes all virtual instances owned by a disconnected or world-changing viewer. */
+    public void destroyForViewer(UUID viewerId) {
+        if (viewerId == null) return;
+        List<Instance> owned = instances.values().stream()
+                .filter(i -> viewerId.equals(i.viewerId))
+                .toList();
+        owned.forEach(this::destroy);
     }
 
     public void destroy(Instance instance) {
         if (instance == null || !instances.remove(instance.id, instance)) return;
         Player viewer = instance.viewer();
         if (viewer != null && viewer.isOnline() && !instance.entityIds.isEmpty()) {
-            send(viewer, new WrapperPlayServerDestroyEntities(instance.entityIds.stream().mapToInt(Integer::intValue).toArray()));
+            destroyQuiet(viewer, instance.entityIds);
         }
-
     }
 
     public void destroyAll() {
@@ -152,16 +173,21 @@ public final class PacketDisplayRenderer {
         Map<String, Transform> pose = instance.player == null ? Map.of() : instance.player.pose();
         instance.currentPose = pose;
         List<Transform> transforms = instance.model.evaluateDisplays(pose, instance.lodGroup);
-        for (int i = 0; i < instance.activeParts.size(); i++) {
-            ModelPart part = instance.activeParts.get(i);
-            Transform tr = transforms.get(i);
-            int id = nextId.getAndIncrement();
-            instance.entityIds.add(id);
-            instance.lastTransforms.add(tr);
-            var type = part.type() == ModelPart.PartType.ITEM ? EntityTypes.ITEM_DISPLAY : EntityTypes.BLOCK_DISPLAY;
-            send(viewer, new WrapperPlayServerSpawnEntity(id, UUID.randomUUID(), type,
-                    new Location(root.getX(), root.getY(), root.getZ(), 0, 0), 0, 0, new Vector3d(0, 0, 0)));
-            sendBaselineMetadata(viewer, id, part, tr);
+        send(viewer, new WrapperPlayServerBundle());
+        try {
+            for (int i = 0; i < instance.activeParts.size(); i++) {
+                ModelPart part = instance.activeParts.get(i);
+                Transform tr = transforms.get(i);
+                int id = nextId.getAndIncrement();
+                instance.entityIds.add(id);
+                instance.lastTransforms.add(tr);
+                var type = part.type() == ModelPart.PartType.ITEM ? EntityTypes.ITEM_DISPLAY : EntityTypes.BLOCK_DISPLAY;
+                send(viewer, new WrapperPlayServerSpawnEntity(id, UUID.randomUUID(), type,
+                        new Location(root.getX(), root.getY(), root.getZ(), 0, 0), 0, 0, new Vector3d(0, 0, 0)));
+                sendBaselineMetadata(viewer, id, part, tr);
+            }
+        } finally {
+            try { send(viewer, new WrapperPlayServerBundle()); } catch (Throwable ignored) {}
         }
     }
 
@@ -181,8 +207,6 @@ public final class PacketDisplayRenderer {
         data.add(new EntityData<>(DISPLAY_BRIGHTNESS, EntityDataTypes.INT, fullBright ? FULL_BRIGHTNESS : -1));
         data.add(new EntityData<>(DISPLAY_VIEW_RANGE, EntityDataTypes.FLOAT, 48f));
         if (part.type() == ModelPart.PartType.BLOCK) {
-            // A bare stateful block (e.g. bone_block) has no exact registry state
-            // string. Resolve its defaults instead of silently rendering air.
             var state = properties < 0
                     ? WrappedBlockState.getDefaultState(StateTypes.getByName(materialId))
                     : WrappedBlockState.getByString(block);
@@ -205,6 +229,13 @@ public final class PacketDisplayRenderer {
                 new EntityData<>(DISPLAY_TRANSLATION, EntityDataTypes.VECTOR3F, vector(t.translation())),
                 new EntityData<>(DISPLAY_SCALE, EntityDataTypes.VECTOR3F, vector(t.scale())),
                 new EntityData<>(DISPLAY_LEFT_ROTATION, EntityDataTypes.QUATERNION, new Quaternion4f((float) q.x(), (float) q.y(), (float) q.z(), (float) q.w())))));
+    }
+
+    private void destroyQuiet(Player viewer, List<Integer> entityIds) {
+        if (entityIds.isEmpty()) return;
+        try {
+            send(viewer, new WrapperPlayServerDestroyEntities(entityIds.stream().mapToInt(Integer::intValue).toArray()));
+        } catch (Throwable ignored) {}
     }
 
     private static Transform alignHemisphere(Transform prev, Transform next) {
@@ -230,9 +261,9 @@ public final class PacketDisplayRenderer {
         if (name != null) {
             AnimationClip exact = clips.get(name);
             if (exact != null) return exact;
-            String lower = name.toLowerCase(Locale.ROOT);
+            String want = ClipPlayer.canonicalClipAlias(name);
             for (var e : clips.entrySet()) {
-                if (e.getKey().toLowerCase(Locale.ROOT).endsWith("_" + lower) || e.getKey().toLowerCase(Locale.ROOT).endsWith(":" + lower)) {
+                if (ClipPlayer.canonicalClipAlias(e.getKey()).equals(want)) {
                     return e.getValue();
                 }
             }
@@ -244,7 +275,6 @@ public final class PacketDisplayRenderer {
         return new Vector3f((float) value.x(), (float) value.y(), (float) value.z());
     }
 
-    // The Object overload writes raw network buffers and bypasses wrapper encoding.
     private void send(Player player, PacketWrapper<?> packet) {
         PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
     }

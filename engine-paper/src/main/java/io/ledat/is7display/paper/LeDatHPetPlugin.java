@@ -7,9 +7,13 @@ import java.util.*;
 import org.bukkit.*;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class LeDatHPetPlugin extends JavaPlugin implements CommandExecutor, TabCompleter {
+public final class LeDatHPetPlugin extends JavaPlugin implements CommandExecutor, TabCompleter, Listener {
     private record LoadedBundle(CompiledModel model, Map<String, AnimationClip> clips) {}
 
     private final Map<String, LoadedBundle> models = new HashMap<>();
@@ -25,9 +29,20 @@ public final class LeDatHPetPlugin extends JavaPlugin implements CommandExecutor
         }
         renderer = new PacketDisplayRenderer();
         reloadModels();
+        getServer().getPluginManager().registerEvents(this, this);
         Objects.requireNonNull(getCommand("ldpet")).setExecutor(this);
         Objects.requireNonNull(getCommand("ldpet")).setTabCompleter(this);
         getServer().getScheduler().runTaskTimer(this, renderer::tick, 1, 2);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        if (renderer != null) renderer.destroyForViewer(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onPlayerChangedWorld(PlayerChangedWorldEvent event) {
+        if (renderer != null) renderer.destroyForViewer(event.getPlayer().getUniqueId());
     }
 
     @Override
@@ -90,7 +105,7 @@ public final class LeDatHPetPlugin extends JavaPlugin implements CommandExecutor
                     break;
                 }
                 String lod = a.length >= 3 ? a[2] : "full";
-                if (!Set.of("base","full").contains(lod) || bundle.model().partsForLod(lod).isEmpty()) {
+                if (!Set.of("far", "base", "full").contains(lod) || bundle.model().partsForLod(lod).isEmpty()) {
                     s.sendMessage(ChatColor.RED + "LOD không hợp lệ.");
                     break;
                 }
@@ -130,7 +145,7 @@ public final class LeDatHPetPlugin extends JavaPlugin implements CommandExecutor
     public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         if (a.length == 1) return List.of("spawn", "clip", "reload", "list", "remove", "stats");
         if (a.length == 2 && a[0].equalsIgnoreCase("spawn")) return models.keySet().stream().sorted().toList();
-        if (a.length == 3 && a[0].equalsIgnoreCase("spawn")) return List.of("full", "base");
+        if (a.length == 3 && a[0].equalsIgnoreCase("spawn")) return List.of("full", "base", "far");
         if (a.length == 2 && (a[0].equalsIgnoreCase("remove") || a[0].equalsIgnoreCase("clip"))) {
             return renderer.ids().stream().map(UUID::toString).toList();
         }

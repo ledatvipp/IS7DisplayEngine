@@ -1,5 +1,43 @@
 # IMPLEMENTATION STATUS — LeDatHPet V2
 
+## Wave 2 · Engine V2, Studio Generator SDK & LeDatHPet Smoothness · 2026-12-26
+
+- **PASS** · **Java Engine + CLI + Paper (`D:\AiModelGenerator`)**:
+  - Added 3-tier LOD (`full` / `base` / `far`, `CompiledModel.computeBindBounds()`), `AnimationClip.Interpolation` (`LINEAR`, `SMOOTHSTEP`, `CATMULLROM` Fritsch-Carlson monotone cubic Hermite with zero plateau overshoot, `EASE_IN_OUT`, `STEP`), quintic smootherstep `ClipPlayer.blendPoses()`, loop-safe `advanceWithEvents()`, `canonicalClipAlias()`, hardened `LdpetArchive` (v1+v2 manifests, PNG magic+512 KiB validation, 120x zip-bomb guard, case-collision rejection, atomic `.tmp` writes), `ModelQualityValidator` (canonical OBB/coplanar/seam/static-bone/0..100 quality scoring), upgraded `DisplayCli` (`validate [--strict] [--json]`, `inspect --json`, `pack`), and balanced `try..finally` `WrapperPlayServerBundle` + `PlayerQuitEvent`/`PlayerChangedWorldEvent` cleanup in `engine-paper`.
+  - Command: `.\gradlew.bat test :engine-paper:build :engine-tools:installDist --no-daemon --max-workers=2` → **PASS (`21/21` JUnit 5 tests, 0 failures, 0 errors, 0 skipped)** across `ClipPlayerEasingAndEventsTest` (4), `ClipPlayerTest` (3), `CompanionMotionTest` (1), `LdpetArchiveSecurityTest` (5), `LdpetArchiveTest` (1), `LodThreeTierTest` (1), `ModelQualityValidatorTest` (2), `TransformTest` (4).
+- **PASS** · **Parametric Creature Generator SDK & LDPet Studio (`studio/`)**:
+  - Added `studio/tools/creature-generator.mjs` (CLI/SDK with 6 archetypes, 8 palettes, automatic coplanar face resolution, 3-tier LODs, 32-keyframe quintic 4-beat `idle`/`glide`/`roar` clips) and browser-safe `studio/src/generator.ts` integrated into `studio/src/main.ts` alongside 3-tier `FULL/BASE/FAR` LOD toggle, monotone Hermite + quintic crossfade preview, and upgraded `studio/src/qa.ts` (coplanar z-fighting detector + 0..100 score).
+  - Generated & strictly verified showcase `.ldpet` archives:
+    - `assets/archives/astral_kirin.ldpet` (`is7mc:astral_kirin`, 25 bones, `147/86/30` parts, 3 clips, `check-ldpet.mjs` 75/75 frames PASS, `engine-tools validate --strict --json` **score=100**, `0` static, `0` seam, `0` coplanar, `0/0` detached, contentHash `9c4ee5698fab29cdff71e4dbe6c673e606726efdb654fcdb70e709adf509adde`).
+    - `assets/archives/obsidian_wyvern.ldpet` (`is7mc:obsidian_wyvern`, 17 bones, `98/53/22` parts, 3 clips, `check-ldpet.mjs` 75/75 frames PASS, `engine-tools validate --strict --json` **score=100**, `0` static, `0` seam, `0` coplanar, `0/0` detached, contentHash `ae084000f468c451238a44a7bb93da4866c25f5e7ff47bab3bd8e99213debbbc`).
+  - Commands: `npm run test --prefix studio` (`tsc --noEmit`) PASS; `npm run build --prefix studio` (`tsc -b && vite build`) PASS; `engine-tools validate assets/archives` PASS across all 51 archives.
+- **PASS** · **LeDatHPet Runtime & 27 Model Pack Sync**:
+  - Synced all 27 upgraded 32-keyframe quintic `.ldpet` models from `LeDatHPet-Platform/tools/ldpet-v4/` (27/27 `check.py` PASS) to `assets/archives/`.
+  - Upgraded `LeDatHPet-Platform` (`LeDatHPet-4.17.1-runtime-api.jar`, SHA-256 `b0079c057c2ff72c25838770a9f260e0cac7dcf3ef9725f1cd546dc7e2bf3480`, `71/71` targeted Gradle tests + `verifyProductionJar` PASS) with Fritsch-Carlson monotone cubic Hermite translation/scale, Shoemake SQUAD quaternion splines, quintic smootherstep crossfades, adaptive blend timings, blend-preserving `switchLod()`, curiosity head-roll gaze, and exception-safe `cancelBundle()`.
+- **NOT RUN** · Live multi-client Paper 1.21.11 FPS/MSPT stress test on updated Wave 2 artifacts (no live staging client attached during headless build; all visuals verified via MC 1.21.11 software rasterizer multi-angle proof sheets and animated GIFs).
+
+## Boss Tinh Long bằng Display · 2026-12-22
+
+[Thông số và lệnh](docs/TINH_LONG.md) · [Ảnh preview](docs/images/tinh_long/showcase.png)
+
+Bản dựng lại thứ hai: dáng, cánh, chân IK và toàn bộ chiêu đều mới.
+
+- **PASS** · `engine-tools validate` đạt: 116 xương, 559 khối, 8 clip, seam 0.
+- **PASS** · Engine Java (`ClipPlayer` + `evaluateDisplays`) tính mọi tư thế 10 Hz của 8 clip, khớp trình preview trong 6e-6 block.
+- **PASS** · `check-display-motion.mjs` trên bản chỉ có thân (bỏ 72 khối hiệu ứng), cả `full` và `base`: `idle`, `glide`, `roar`, `breath`, `meteor`, `nova`, `array` và chuyển tiếp giữa mỗi chiêu với `idle`/`glide`.
+- **FAIL** · Cùng phép thử khi chuyển `idle` → `spawn`: vài mảnh viền cánh tách ra vì thân bị kéo xuống 10 block trong 0,35 giây. Riêng clip `spawn` đạt ở 5 và 10 Hz. Cách dùng: chạy `spawn` ngay khi tạo boss.
+- **NOT RUN** · Paper, client Java, FPS, nhiều người xem, chuyển trực tiếp giữa hai chiêu. Ảnh và video là preview three.js, không phải ảnh trong game.
+- **Lưu ý** · 559 khối vượt ngân sách mặc định 256; khoảng 5.000–5.300 gói metadata/giây mỗi người xem ở `full`.
+
+## Ba pet thủy sinh · 2026-12-22
+
+[Kế hoạch](plans/261222-1351-aquatic-pets/plan.md) · [Ảnh trước và sau trong Minecraft](docs/images/aquatic.png) · [Thông số và lệnh kiểm tra](docs/COMPANIONS.md)
+
+- **PASS** · Ba vòng dựng hình và xem lại. `model_craft_check.py --kind pet --target 1.21.11` chạy trên dữ liệu khối, xương và keyframe quy đổi, không kiểm tra ZIP trực tiếp. Không có mục FIX. Các mục LOOK gồm số khối cao, góc xoay và thiếu mặt phẳng trong suốt. Ba mẫu dùng block vanilla có độ dày dương.
+- **PASS** · `node studio/tools/check-display-motion.mjs` kiểm tra 4.340 mẫu chuyển động của ba pet ở cả hai mức chi tiết. Đã sửa lỗi rời gốc vây cá xiêm ở mức base. Java 21 chạy lại 9 test với `gradlew.bat :engine-core:test --offline --rerun-tasks`. CLI validate đạt trên cả ba archive.
+- **PASS** · Một client Java vanilla 1.21.11, Paper 132, PacketEvents 2.11.2. Chụp bản cũ, base mới và full mới từ cùng vị trí. Quay 10 giây mỗi mẫu full. Chỉnh lại góc phô đuôi và độ cao đèn mồi sau lượt đầu, sau đó quay lại. Cả hai lần kết thúc với 0 instance, 0 display ảo và không thấy BlockDisplay hay ItemDisplay thật.
+- **NOT RUN** · Tải nhiều người, FPS và kiểm tra fallback trên hệ thống gameplay. Tổng số display của ba mẫu tăng từ 321 lên 332 ở full và từ 155 lên 171 ở base.
+
 ## Tinh chỉnh 24 pet · 2026-12-21
 
 [Kế hoạch](plans/261221-0949-companion-polish/plan.md) · [24 ảnh trong game](docs/images/companions.png) · [Tái lập phép thử](docs/COMPANIONS.md)
@@ -129,3 +167,12 @@ npm run build --prefix studio
 ## Next verified milestone
 
 Repeat with Studio calibration export and multiple clients. Measure client frame times, packet rates and server tick percentiles under controlled load.
+
+## TuTien · Sơn Hải Linh Đồ
+
+- 20 linh thú từ `pet_07` tới `pet_26` giữ bộ xương và clip theo loài, có tạo hình pháp khí gắn theo xương. Ba bộ xương hình người mới dùng `pet_29`, `pet_30`, `pet_31`. Tạo lại 23 archive bằng `python studio/tools/tutien-relics.py`.
+- PASS — `node studio/tools/check-ldpet.mjs assets/tutien/<model>.ldpet` trên 23 archive, 25 thời điểm cho mỗi clip idle/glide/roar, kiểm tra liên kết OBB ở base và full.
+- PASS — TuTienCore candidate tìm đủ 31 ID, kiểm tra danh sách pet thường, huyết mạch, hai LOD và lấy pose từ renderer của TuTien qua 25 rig. Bài thử Java tại `build/tutien-relics/RelicsTest.java`.
+- PASS — Paper 1.21.11 build 132 + vanilla client cùng phiên bản trên loopback, spawn 23 model bằng engine, remove và kiểm tra tổng số Display thật bằng 0. Ba hộ linh đã được chụp và quay lại sau khi sửa khớp cổ. [Ảnh trong game](docs/images/tutien-linh-do.jpg). Tạo lại bảng ảnh bằng `python studio/tools/tutien-showcase.py` từ các PNG client ở `build/tutien-relics/`.
+- PASS — đọc lại qua SFTP TuTien tại `plugins/update/TuTienCore.jar`, SHA-256 `dc2262cbfe52180ef22fe9ccb427db098b6c2f5c717344eed57d35c404b6a8d7`. Bản chờ cũ ở `ldpet-tutien-relics-20261222-074459/TuTienCore-queued.jar`.
+- NOT RUN — xác nhận trên production sau restart, đo FPS/MSPT khi có nhiều người chơi.
