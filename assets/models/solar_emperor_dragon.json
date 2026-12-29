@@ -1,0 +1,3415 @@
+{
+  "schemaVersion": 1,
+  "id": "is7mc:solar_emperor_dragon",
+  "displayName": "Solar Emperor Dragon",
+  "units": "block",
+  "basis": "engine_y_up_z_forward",
+  "bones": [
+    {
+      "id": "root",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_0",
+      "parent": "root",
+      "pivot": [
+        0,
+        1.98,
+        0.54
+      ],
+      "rotation": [
+        -0.2254717,
+        -0.3708702,
+        -0.0933213,
+        0.8960518
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_1",
+      "parent": "spine_0",
+      "pivot": [
+        0,
+        0,
+        -0.403049
+      ],
+      "rotation": [
+        -0.1131144,
+        -0.0408029,
+        -0.0283069,
+        0.9923401
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_2",
+      "parent": "spine_1",
+      "pivot": [
+        0,
+        0,
+        -0.4027521
+      ],
+      "rotation": [
+        -0.1337351,
+        0.2002132,
+        0.2330367,
+        0.9421908
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_3",
+      "parent": "spine_2",
+      "pivot": [
+        0,
+        0,
+        -0.3955984
+      ],
+      "rotation": [
+        0.0503157,
+        0.303155,
+        0.4179159,
+        0.8549338
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_4",
+      "parent": "spine_3",
+      "pivot": [
+        0,
+        0,
+        -0.3929689
+      ],
+      "rotation": [
+        0.2192383,
+        0.2261613,
+        0.173247,
+        0.9331512
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_5",
+      "parent": "spine_4",
+      "pivot": [
+        0,
+        0,
+        -0.4018848
+      ],
+      "rotation": [
+        0.0828897,
+        0.1177625,
+        0.041562,
+        0.9887031
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_6",
+      "parent": "spine_5",
+      "pivot": [
+        0,
+        0,
+        -0.4018223
+      ],
+      "rotation": [
+        -0.1134381,
+        0.2686864,
+        0.1055771,
+        0.9506802
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_7",
+      "parent": "spine_6",
+      "pivot": [
+        0,
+        0,
+        -0.381297
+      ],
+      "rotation": [
+        -0.0086866,
+        -0.5334779,
+        -0.2792855,
+        -0.7983267
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_8",
+      "parent": "spine_7",
+      "pivot": [
+        0,
+        0,
+        -0.3764893
+      ],
+      "rotation": [
+        0.185701,
+        0.409173,
+        0.1109982,
+        0.8864378
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_9",
+      "parent": "spine_8",
+      "pivot": [
+        0,
+        0,
+        -0.3878581
+      ],
+      "rotation": [
+        0.1245727,
+        0.2979668,
+        -0.0216445,
+        0.9461654
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_10",
+      "parent": "spine_9",
+      "pivot": [
+        0,
+        0,
+        -0.4000901
+      ],
+      "rotation": [
+        0.1402191,
+        0.2427754,
+        -0.0883676,
+        0.955819
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_11",
+      "parent": "spine_10",
+      "pivot": [
+        0,
+        0,
+        -0.3965248
+      ],
+      "rotation": [
+        0.0302208,
+        0.4394055,
+        -0.257376,
+        0.8600972
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_12",
+      "parent": "spine_11",
+      "pivot": [
+        0,
+        0,
+        -0.3931721
+      ],
+      "rotation": [
+        -0.0064151,
+        0.234844,
+        -0.1466836,
+        0.9608804
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "spine_13",
+      "parent": "spine_12",
+      "pivot": [
+        0,
+        0,
+        -0.3994885
+      ],
+      "rotation": [
+        -0.0087517,
+        0.1372389,
+        -0.0827825,
+        0.9870339
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "tail_fan",
+      "parent": "spine_13",
+      "pivot": [
+        0,
+        0,
+        -0.4035025
+      ],
+      "rotation": [
+        0.1736482,
+        0,
+        0,
+        0.9848078
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fin_l",
+      "parent": "spine_2",
+      "pivot": [
+        -0.1305357,
+        0.06,
+        -0.1977992
+      ],
+      "rotation": [
+        0.4874713,
+        0.3035057,
+        0.0115833,
+        0.8186097
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "fin_r",
+      "parent": "spine_2",
+      "pivot": [
+        0.1305357,
+        0.06,
+        -0.1977992
+      ],
+      "rotation": [
+        0.5351836,
+        -0.0746841,
+        0.0984767,
+        0.8356453
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "spine_0",
+      "pivot": [
+        0,
+        0.04,
+        0.04
+      ],
+      "rotation": [
+        0.3281575,
+        0.2974303,
+        0.0424577,
+        0.8955698
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "jaw",
+      "parent": "head",
+      "pivot": [
+        0,
+        -0.1,
+        0.1
+      ],
+      "rotation": [
+        0.1736482,
+        0,
+        0,
+        0.9848078
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "whisker_l",
+      "parent": "head",
+      "pivot": [
+        -0.12,
+        -0.05,
+        0.42
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "whisker_r",
+      "parent": "head",
+      "pivot": [
+        0.12,
+        -0.05,
+        0.42
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "front_l",
+      "parent": "spine_3",
+      "pivot": [
+        -0.10875,
+        -0.02,
+        -0.1964845
+      ],
+      "rotation": [
+        0.3920196,
+        -0.3624934,
+        -0.1716395,
+        0.8279245
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "front_r",
+      "parent": "spine_3",
+      "pivot": [
+        0.10875,
+        -0.02,
+        -0.1964845
+      ],
+      "rotation": [
+        0.3920196,
+        -0.3624934,
+        -0.1716395,
+        0.8279245
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "rear_l",
+      "parent": "spine_8",
+      "pivot": [
+        -0.0854055,
+        -0.02,
+        -0.193929
+      ],
+      "rotation": [
+        0.0172666,
+        0.8059895,
+        0.0235393,
+        0.5912095
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "rear_r",
+      "parent": "spine_8",
+      "pivot": [
+        0.0854055,
+        -0.02,
+        -0.193929
+      ],
+      "rotation": [
+        0.0172666,
+        0.8059895,
+        0.0235393,
+        0.5912095
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "id": "spine_0_scale",
+      "bone": "spine_0",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0308214,
+        -0.2015245
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3133512,
+        0.2085583,
+        0.5879776
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_0_belly",
+      "bone": "spine_0",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0898958,
+        -0.2015245
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2491399,
+        0.1130119,
+        0.5879776
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_0_crest",
+      "bone": "spine_0",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.2054762,
+        -0.2317532
+      ],
+      "rotation": [
+        0,
+        0.94954,
+        0.313646,
+        0
+      ],
+      "scale": [
+        0.0616429,
+        0.056506,
+        0.3110079
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_1_scale",
+      "bone": "spine_1",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0304643,
+        -0.2013761
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2995655,
+        0.2000488,
+        0.5855378
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_1_belly",
+      "bone": "spine_1",
+      "type": "block",
+      "blockState": "minecraft:magma_block",
+      "translation": [
+        0,
+        -0.0837768,
+        -0.2013761
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2411756,
+        0.1117024,
+        0.5855378
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_1_crest",
+      "bone": "spine_1",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.2030952,
+        -0.2315825
+      ],
+      "rotation": [
+        0,
+        0.9503547,
+        0.3111688,
+        0
+      ],
+      "scale": [
+        0.0609286,
+        0.0558512,
+        0.30934
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_2_scale",
+      "bone": "spine_2",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0301071,
+        -0.1977992
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3060893,
+        0.203725,
+        0.5762413
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_2_belly",
+      "bone": "spine_2",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0878125,
+        -0.1977992
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2433661,
+        0.1103929,
+        0.5762413
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_2_crest",
+      "bone": "spine_2",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.2007143,
+        -0.2274691
+      ],
+      "rotation": [
+        0,
+        0.9498985,
+        0.3125587,
+        0
+      ],
+      "scale": [
+        0.0602143,
+        0.0551964,
+        0.304636
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_2_ring",
+      "bone": "spine_2",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0,
+        -0.1977992
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3510714,
+        0.2508929,
+        0.068
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_3_scale",
+      "bone": "spine_3",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.02975,
+        -0.1964845
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2925417,
+        0.1953583,
+        0.5714689
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_3_belly",
+      "bone": "spine_3",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0818125,
+        -0.1964845
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2355208,
+        0.1090833,
+        0.5714689
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_3_crest",
+      "bone": "spine_3",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.1983333,
+        -0.2259571
+      ],
+      "rotation": [
+        0,
+        0.9502905,
+        0.3113648,
+        0
+      ],
+      "scale": [
+        0.0595,
+        0.0545417,
+        0.3019362
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_4_scale",
+      "bone": "spine_4",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0293929,
+        -0.2009424
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2988274,
+        0.1988917,
+        0.5782419
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_4_belly",
+      "bone": "spine_4",
+      "type": "block",
+      "blockState": "minecraft:magma_block",
+      "translation": [
+        0,
+        -0.0857292,
+        -0.2009424
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2375923,
+        0.1077738,
+        0.5782419
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_4_crest",
+      "bone": "spine_4",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.1959524,
+        -0.2310837
+      ],
+      "rotation": [
+        0,
+        0.952808,
+        0.3035736,
+        0
+      ],
+      "scale": [
+        0.0587857,
+        0.0538869,
+        0.3043923
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_5_scale",
+      "bone": "spine_5",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0290227,
+        -0.2009111
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.28539,
+        0.1905825,
+        0.5759585
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_5_belly",
+      "bone": "spine_5",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0798125,
+        -0.2009111
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2297631,
+        0.1064166,
+        0.5759585
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_5_crest",
+      "bone": "spine_5",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.1934847,
+        -0.2310478
+      ],
+      "rotation": [
+        0,
+        0.9536985,
+        0.3007642,
+        0
+      ],
+      "scale": [
+        0.0580454,
+        0.0532083,
+        0.3028062
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_5_ring",
+      "bone": "spine_5",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0,
+        -0.2009111
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3402271,
+        0.2418559,
+        0.068
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_6_scale",
+      "bone": "spine_6",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0282375,
+        -0.1906485
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2870811,
+        0.1910737,
+        0.550722
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_6_belly",
+      "bone": "spine_6",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0823593,
+        -0.1906485
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.228253,
+        0.1035375,
+        0.550722
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_6_crest",
+      "bone": "spine_6",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.1882499,
+        -0.2192458
+      ],
+      "rotation": [
+        0,
+        0.9519078,
+        0.3063848,
+        0
+      ],
+      "scale": [
+        0.056475,
+        0.0517687,
+        0.2902827
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_7_scale",
+      "bone": "spine_7",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0268322,
+        -0.1882446
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2638503,
+        0.1761983,
+        0.5374827
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_7_belly",
+      "bone": "spine_7",
+      "type": "block",
+      "blockState": "minecraft:magma_block",
+      "translation": [
+        0,
+        -0.0737886,
+        -0.1882446
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2124219,
+        0.0983849,
+        0.5374827
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_7_crest",
+      "bone": "spine_7",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.1788816,
+        -0.2164813
+      ],
+      "rotation": [
+        0,
+        0.9546353,
+        0.2977774,
+        0
+      ],
+      "scale": [
+        0.0536645,
+        0.0491924,
+        0.2822069
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_8_scale",
+      "bone": "spine_8",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0250811,
+        -0.193929
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2549913,
+        0.1697155,
+        0.5383447
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_8_belly",
+      "bone": "spine_8",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0731532,
+        -0.193929
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.202739,
+        0.0919641,
+        0.5383447
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_8_crest",
+      "bone": "spine_8",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.1672074,
+        -0.2230184
+      ],
+      "rotation": [
+        0,
+        0.9610444,
+        0.2763942,
+        0
+      ],
+      "scale": [
+        0.0501622,
+        0.045982,
+        0.2803016
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_8_ring",
+      "bone": "spine_8",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0,
+        -0.193929
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.3008111,
+        0.2090092,
+        0.068
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_9_scale",
+      "bone": "spine_9",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0231057,
+        -0.2000451
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2272064,
+        0.1517277,
+        0.5387246
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_9_belly",
+      "bone": "spine_9",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0635408,
+        -0.2000451
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1829204,
+        0.084721,
+        0.5387246
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_9_crest",
+      "bone": "spine_9",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.1540383,
+        -0.2300518
+      ],
+      "rotation": [
+        0,
+        0.9676004,
+        0.2524864,
+        0
+      ],
+      "scale": [
+        0.0462115,
+        0.0423605,
+        0.278469
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_10_scale",
+      "bone": "spine_10",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0209551,
+        -0.1982624
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2130437,
+        0.1417963,
+        0.5222555
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_10_belly",
+      "bone": "spine_10",
+      "type": "block",
+      "blockState": "minecraft:magma_block",
+      "translation": [
+        0,
+        -0.0611191,
+        -0.1982624
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1693872,
+        0.0768354,
+        0.5222555
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_10_crest",
+      "bone": "spine_10",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.1397008,
+        -0.2280018
+      ],
+      "rotation": [
+        0,
+        0.9720981,
+        0.2345746,
+        0
+      ],
+      "scale": [
+        0.0419102,
+        0.0384177,
+        0.2688763
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_11_scale",
+      "bone": "spine_11",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0186579,
+        -0.196586
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1834694,
+        0.1225203,
+        0.5051195
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_11_belly",
+      "bone": "spine_11",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0513092,
+        -0.196586
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1477084,
+        0.0684123,
+        0.5051195
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_11_crest",
+      "bone": "spine_11",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.1243861,
+        -0.2260739
+      ],
+      "rotation": [
+        0,
+        0.9768399,
+        0.2139713,
+        0
+      ],
+      "scale": [
+        0.0373158,
+        0.0342062,
+        0.2592493
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_11_ring",
+      "bone": "spine_11",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0,
+        -0.196586
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.2365791,
+        0.1554826,
+        0.068
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "spine_12_scale",
+      "bone": "spine_12",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        0.0162334,
+        -0.1997443
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1650397,
+        0.1098461,
+        0.496889
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_12_belly",
+      "bone": "spine_12",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.0473475,
+        -0.1997443
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1312201,
+        0.0595225,
+        0.496889
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_12_crest",
+      "bone": "spine_12",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.1082228,
+        -0.2297059
+      ],
+      "rotation": [
+        0,
+        0.9824398,
+        0.1865796,
+        0
+      ],
+      "scale": [
+        0.0324668,
+        0.0297613,
+        0.2546131
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_13_scale",
+      "bone": "spine_13",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        0.0136957,
+        -0.2017512
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1346741,
+        0.0899349,
+        0.4856765
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "spine_13_belly",
+      "bone": "spine_13",
+      "type": "block",
+      "blockState": "minecraft:magma_block",
+      "translation": [
+        0,
+        -0.0376631,
+        -0.2017512
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.1084241,
+        0.0502175,
+        0.4856765
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "tail_fan_main",
+      "bone": "tail_fan",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.08,
+        -0.17
+      ],
+      "rotation": [
+        0,
+        0.9860266,
+        0.1665881,
+        0
+      ],
+      "scale": [
+        0.1,
+        0.08,
+        0.5366318
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "tail_fan_flame_l",
+      "bone": "tail_fan",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        -0.1,
+        0.09,
+        -0.15
+      ],
+      "rotation": [
+        -0.0558107,
+        -0.9428472,
+        -0.2049541,
+        0.2567451
+      ],
+      "scale": [
+        0.065,
+        0.055,
+        0.4676897
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "tail_fan_flame_r",
+      "bone": "tail_fan",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0.1,
+        0.09,
+        -0.15
+      ],
+      "rotation": [
+        -0.0558107,
+        0.9428472,
+        0.2049541,
+        0.2567451
+      ],
+      "scale": [
+        0.065,
+        0.055,
+        0.4676897
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "tail_fan_sun_orb",
+      "bone": "tail_fan",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.14,
+        -0.34
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "fin_l_pauldron",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.06,
+        0.02,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.16,
+        0.13,
+        0.18
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_l_ray_0",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.33,
+        0.23,
+        -0.04
+      ],
+      "rotation": [
+        -0.1854863,
+        -0.7449818,
+        -0.2312302,
+        0.5976032
+      ],
+      "scale": [
+        0.08,
+        0.066,
+        0.7120385
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_l_ray_1",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.36,
+        0.1,
+        -0.15
+      ],
+      "rotation": [
+        -0.0680271,
+        -0.8361789,
+        -0.1065856,
+        0.5336822
+      ],
+      "scale": [
+        0.07,
+        0.06,
+        0.6750087
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_l_ray_2",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        -0.29,
+        -0.04,
+        -0.21
+      ],
+      "rotation": [
+        0.0159039,
+        -0.9019356,
+        0.0333365,
+        0.4302882
+      ],
+      "scale": [
+        0.066,
+        0.056,
+        0.5765687
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "fin_l_web_0",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        -0.24,
+        0.15,
+        -0.1
+      ],
+      "rotation": [
+        0.138727,
+        -0.0545658,
+        -0.2288988,
+        0.9619681
+      ],
+      "scale": [
+        0.34,
+        0.048,
+        0.28
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_l_web_1",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:yellow_terracotta",
+      "translation": [
+        -0.42,
+        0.19,
+        -0.18
+      ],
+      "rotation": [
+        0.1155953,
+        -0.0482034,
+        -0.1821439,
+        0.9752629
+      ],
+      "scale": [
+        0.32,
+        0.046,
+        0.26
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_l_web_2",
+      "bone": "fin_l",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.28,
+        0.03,
+        -0.24
+      ],
+      "rotation": [
+        0.0747365,
+        -0.0446409,
+        -0.1005002,
+        0.9911213
+      ],
+      "scale": [
+        0.3,
+        0.042,
+        0.24
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "fin_r_pauldron",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.06,
+        0.02,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.16,
+        0.13,
+        0.18
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_r_ray_0",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.33,
+        0.23,
+        -0.04
+      ],
+      "rotation": [
+        -0.1854863,
+        0.7449818,
+        0.2312302,
+        0.5976032
+      ],
+      "scale": [
+        0.08,
+        0.066,
+        0.7120385
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_r_ray_1",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.36,
+        0.1,
+        -0.15
+      ],
+      "rotation": [
+        -0.0680271,
+        0.8361789,
+        0.1065856,
+        0.5336822
+      ],
+      "scale": [
+        0.07,
+        0.06,
+        0.6750087
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_r_ray_2",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0.29,
+        -0.04,
+        -0.21
+      ],
+      "rotation": [
+        0.0159039,
+        0.9019356,
+        -0.0333365,
+        0.4302882
+      ],
+      "scale": [
+        0.066,
+        0.056,
+        0.5765687
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "fin_r_web_0",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0.24,
+        0.15,
+        -0.1
+      ],
+      "rotation": [
+        0.138727,
+        0.0545658,
+        0.2288988,
+        0.9619681
+      ],
+      "scale": [
+        0.34,
+        0.048,
+        0.28
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_r_web_1",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:yellow_terracotta",
+      "translation": [
+        0.42,
+        0.19,
+        -0.18
+      ],
+      "rotation": [
+        0.1155953,
+        0.0482034,
+        0.1821439,
+        0.9752629
+      ],
+      "scale": [
+        0.32,
+        0.046,
+        0.26
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "fin_r_web_2",
+      "bone": "fin_r",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.28,
+        0.03,
+        -0.24
+      ],
+      "rotation": [
+        0.0747365,
+        0.0446409,
+        0.1005002,
+        0.9911213
+      ],
+      "scale": [
+        0.3,
+        0.042,
+        0.24
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "head_neck_bridge",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        -0.02,
+        -0.06
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.36,
+        0.3,
+        0.28
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_skull",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.02,
+        0.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.42,
+        0.31,
+        0.36
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_snout",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0,
+        -0.02,
+        0.34
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.28,
+        0.16,
+        0.26
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_nose",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        -0.03,
+        0.47
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.29,
+        0.12,
+        0.1
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_crest",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.22,
+        0.12
+      ],
+      "rotation": [
+        -0.0871557,
+        0,
+        0,
+        0.9961947
+      ],
+      "scale": [
+        0.12,
+        0.16,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_sunray_0",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.2017552,
+        0.1543144,
+        -0.04
+      ],
+      "rotation": [
+        -0.1190941,
+        -0.7986869,
+        -0.1682514,
+        0.5653382
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.2977323
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_sunray_1",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.1216804,
+        0.2531986,
+        -0.04
+      ],
+      "rotation": [
+        -0.2255301,
+        -0.7731858,
+        -0.3930212,
+        0.4436826
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.303754
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "head_sunray_2",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        0.2904,
+        -0.04
+      ],
+      "rotation": [
+        0,
+        0.8046473,
+        0.593753,
+        0
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.3059849
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_sunray_3",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.1216804,
+        0.2531986,
+        -0.04
+      ],
+      "rotation": [
+        -0.2255301,
+        0.7731858,
+        0.3930212,
+        0.4436826
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.303754
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "head_sunray_4",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.2017552,
+        0.1543144,
+        -0.04
+      ],
+      "rotation": [
+        -0.1190941,
+        0.7986869,
+        0.1682514,
+        0.5653382
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.2977323
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "jaw_hinge",
+      "bone": "jaw",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0,
+        -0.02,
+        0.06
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.26,
+        0.1,
+        0.16
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "jaw_mandible",
+      "bone": "jaw",
+      "type": "block",
+      "blockState": "minecraft:orange_terracotta",
+      "translation": [
+        0,
+        -0.04,
+        0.24
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.22,
+        0.075,
+        0.34
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "jaw_beard",
+      "bone": "jaw",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0,
+        -0.09,
+        0.26
+      ],
+      "rotation": [
+        0.1391731,
+        0,
+        0,
+        0.9902681
+      ],
+      "scale": [
+        0.1,
+        0.11,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "head_l_socket",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        -0.15,
+        0.06,
+        0.24
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.115,
+        0.115,
+        0.11
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_l_eye",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.168,
+        0.062,
+        0.258
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.085,
+        0.082,
+        0.092
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_l_brow",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.13,
+        0.135,
+        0.28
+      ],
+      "rotation": [
+        -0.0151344,
+        0.0858317,
+        -0.1729874,
+        0.9810603
+      ],
+      "scale": [
+        0.26,
+        0.06,
+        0.085
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_l_horn0",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.15,
+        0.27,
+        0.01
+      ],
+      "rotation": [
+        -0.0667116,
+        -0.8974087,
+        -0.4110953,
+        0.1456294
+      ],
+      "scale": [
+        0.07,
+        0.07,
+        0.3339168
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_l_horn1",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.23,
+        0.45,
+        -0.185
+      ],
+      "rotation": [
+        -0.0623624,
+        -0.9320045,
+        -0.2998375,
+        0.1938451
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.343427
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "jaw_l_fang",
+      "bone": "jaw",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.075,
+        0.025,
+        0.36
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.035,
+        0.07,
+        0.035
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "whisker_l_seg_1",
+      "bone": "whisker_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.06,
+        0.02,
+        0.03
+      ],
+      "rotation": [
+        -0.1228081,
+        -0.5202235,
+        -0.0758996,
+        0.8417393
+      ],
+      "scale": [
+        0.027,
+        0.027,
+        0.15674
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "whisker_l_seg_2",
+      "bone": "whisker_l",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.19,
+        0.045,
+        0.02
+      ],
+      "rotation": [
+        -0.0155417,
+        -0.8644954,
+        -0.0267811,
+        0.5016861
+      ],
+      "scale": [
+        0.025,
+        0.025,
+        0.1770549
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "whisker_l_seg_3",
+      "bone": "whisker_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.32,
+        -0.005,
+        -0.07
+      ],
+      "rotation": [
+        0.1280871,
+        -0.8633109,
+        0.2734713,
+        0.4043532
+      ],
+      "scale": [
+        0.023,
+        0.023,
+        0.2053097
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "whisker_l_seg_4",
+      "bone": "whisker_l",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        -0.43,
+        -0.1,
+        -0.17
+      ],
+      "rotation": [
+        0.0974197,
+        -0.8934417,
+        0.235192,
+        0.3700757
+      ],
+      "scale": [
+        0.021,
+        0.021,
+        0.1755008
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "head_r_socket",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0.15,
+        0.06,
+        0.24
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.115,
+        0.115,
+        0.11
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_r_eye",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.168,
+        0.062,
+        0.258
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.085,
+        0.082,
+        0.092
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_r_brow",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.13,
+        0.135,
+        0.28
+      ],
+      "rotation": [
+        -0.0151344,
+        -0.0858317,
+        0.1729874,
+        0.9810603
+      ],
+      "scale": [
+        0.26,
+        0.06,
+        0.085
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_r_horn0",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.15,
+        0.27,
+        0.01
+      ],
+      "rotation": [
+        -0.0667116,
+        0.8974087,
+        0.4110953,
+        0.1456294
+      ],
+      "scale": [
+        0.07,
+        0.07,
+        0.3339168
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "head_r_horn1",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.23,
+        0.45,
+        -0.185
+      ],
+      "rotation": [
+        -0.0623624,
+        0.9320045,
+        0.2998375,
+        0.1938451
+      ],
+      "scale": [
+        0.056,
+        0.056,
+        0.343427
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "jaw_r_fang",
+      "bone": "jaw",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.075,
+        0.025,
+        0.36
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.035,
+        0.07,
+        0.035
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "whisker_r_seg_1",
+      "bone": "whisker_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.06,
+        0.02,
+        0.03
+      ],
+      "rotation": [
+        -0.1228081,
+        0.5202235,
+        0.0758996,
+        0.8417393
+      ],
+      "scale": [
+        0.027,
+        0.027,
+        0.15674
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "whisker_r_seg_2",
+      "bone": "whisker_r",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.19,
+        0.045,
+        0.02
+      ],
+      "rotation": [
+        -0.0155417,
+        0.8644954,
+        0.0267811,
+        0.5016861
+      ],
+      "scale": [
+        0.025,
+        0.025,
+        0.1770549
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "whisker_r_seg_3",
+      "bone": "whisker_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.32,
+        -0.005,
+        -0.07
+      ],
+      "rotation": [
+        0.1280871,
+        0.8633109,
+        -0.2734713,
+        0.4043532
+      ],
+      "scale": [
+        0.023,
+        0.023,
+        0.2053097
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "whisker_r_seg_4",
+      "bone": "whisker_r",
+      "type": "block",
+      "blockState": "minecraft:ochre_froglight",
+      "translation": [
+        0.43,
+        -0.1,
+        -0.17
+      ],
+      "rotation": [
+        0.0974197,
+        0.8934417,
+        -0.235192,
+        0.3700757
+      ],
+      "scale": [
+        0.021,
+        0.021,
+        0.1755008
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "front_l_arm",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        -0.065,
+        -0.06,
+        0.05
+      ],
+      "rotation": [
+        0.2786538,
+        -0.4199026,
+        0.1372095,
+        0.8527646
+      ],
+      "scale": [
+        0.125,
+        0.125,
+        0.280724
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_l_fore",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.14,
+        -0.2,
+        0.16
+      ],
+      "rotation": [
+        0.4427511,
+        -0.0738939,
+        0.0366432,
+        0.8928429
+      ],
+      "scale": [
+        0.105,
+        0.105,
+        0.2660975
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_l_paw",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        -0.15,
+        -0.29,
+        0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.14,
+        0.075,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_l_claw_0",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.2085,
+        -0.335,
+        0.37
+      ],
+      "rotation": [
+        0.3347529,
+        -0.1524223,
+        0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "front_l_claw_1",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.15,
+        -0.335,
+        0.385
+      ],
+      "rotation": [
+        0.2795877,
+        0,
+        0,
+        0.9601202
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.153944
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_l_claw_2",
+      "bone": "front_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.0915,
+        -0.335,
+        0.37
+      ],
+      "rotation": [
+        0.3347529,
+        0.1524223,
+        -0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "front_r_arm",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0.065,
+        -0.06,
+        0.05
+      ],
+      "rotation": [
+        0.2786538,
+        0.4199026,
+        -0.1372095,
+        0.8527646
+      ],
+      "scale": [
+        0.125,
+        0.125,
+        0.280724
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_r_fore",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.14,
+        -0.2,
+        0.16
+      ],
+      "rotation": [
+        0.4427511,
+        0.0738939,
+        -0.0366432,
+        0.8928429
+      ],
+      "scale": [
+        0.105,
+        0.105,
+        0.2660975
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_r_paw",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0.15,
+        -0.29,
+        0.28
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.14,
+        0.075,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_r_claw_0",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.0915,
+        -0.335,
+        0.37
+      ],
+      "rotation": [
+        0.3347529,
+        -0.1524223,
+        0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "front_r_claw_1",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.15,
+        -0.335,
+        0.385
+      ],
+      "rotation": [
+        0.2795877,
+        0,
+        0,
+        0.9601202
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.153944
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "front_r_claw_2",
+      "bone": "front_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.2085,
+        -0.335,
+        0.37
+      ],
+      "rotation": [
+        0.3347529,
+        0.1524223,
+        -0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "rear_l_arm",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        -0.065,
+        -0.06,
+        -0.05
+      ],
+      "rotation": [
+        0.1372095,
+        -0.8527646,
+        0.2786538,
+        0.4199026
+      ],
+      "scale": [
+        0.125,
+        0.125,
+        0.280724
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_l_fore",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        -0.14,
+        -0.2,
+        -0.02
+      ],
+      "rotation": [
+        0.3801562,
+        -0.0574535,
+        0.0236677,
+        0.9228327
+      ],
+      "scale": [
+        0.105,
+        0.105,
+        0.2922563
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_l_paw",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        -0.15,
+        -0.29,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.14,
+        0.075,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_l_claw_0",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.2085,
+        -0.335,
+        0.21
+      ],
+      "rotation": [
+        0.3347529,
+        -0.1524223,
+        0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "rear_l_claw_1",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.15,
+        -0.335,
+        0.225
+      ],
+      "rotation": [
+        0.2795877,
+        0,
+        0,
+        0.9601202
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.153944
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_l_claw_2",
+      "bone": "rear_l",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        -0.0915,
+        -0.335,
+        0.21
+      ],
+      "rotation": [
+        0.3347529,
+        0.1524223,
+        -0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "rear_r_arm",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:red_nether_bricks",
+      "translation": [
+        0.065,
+        -0.06,
+        -0.05
+      ],
+      "rotation": [
+        0.1372095,
+        0.8527646,
+        -0.2786538,
+        0.4199026
+      ],
+      "scale": [
+        0.125,
+        0.125,
+        0.280724
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_r_fore",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0.14,
+        -0.2,
+        -0.02
+      ],
+      "rotation": [
+        0.3801562,
+        0.0574535,
+        -0.0236677,
+        0.9228327
+      ],
+      "scale": [
+        0.105,
+        0.105,
+        0.2922563
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_r_paw",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:raw_gold_block",
+      "translation": [
+        0.15,
+        -0.29,
+        0.12
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": [
+        0.14,
+        0.075,
+        0.14
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_r_claw_0",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.0915,
+        -0.335,
+        0.21
+      ],
+      "rotation": [
+        0.3347529,
+        -0.1524223,
+        0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
+      "id": "rear_r_claw_1",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.15,
+        -0.335,
+        0.225
+      ],
+      "rotation": [
+        0.2795877,
+        0,
+        0,
+        0.9601202
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.153944
+      ],
+      "origin": "center",
+      "lodGroup": "base"
+    },
+    {
+      "id": "rear_r_claw_2",
+      "bone": "rear_r",
+      "type": "block",
+      "blockState": "minecraft:bone_block",
+      "translation": [
+        0.2085,
+        -0.335,
+        0.21
+      ],
+      "rotation": [
+        0.3347529,
+        0.1524223,
+        -0.0549665,
+        0.9282708
+      ],
+      "scale": [
+        0.038,
+        0.04,
+        0.1332368
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    }
+  ],
+  "animations": [
+    "is7mc:solar_emperor_dragon_idle",
+    "is7mc:solar_emperor_dragon_glide",
+    "is7mc:solar_emperor_dragon_roar"
+  ]
+}
