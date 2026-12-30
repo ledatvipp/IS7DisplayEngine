@@ -508,7 +508,8 @@
         0.6163264
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_0_belly",
@@ -532,7 +533,8 @@
         0.6163264
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_0_crest",
@@ -580,7 +582,8 @@
         0.6121181
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_1_belly",
@@ -604,7 +607,8 @@
         0.6121181
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_1_crest",
@@ -655,6 +659,30 @@
       "lodGroup": "detail"
     },
     {
+      "id": "spine_1_ring_gem",
+      "bone": "spine_1",
+      "type": "block",
+      "blockState": "minecraft:pearlescent_froglight",
+      "translation": [
+        0,
+        0.1365238,
+        -0.1941543
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.0727381,
+        0.0727381,
+        0.0727381
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "spine_2_scale",
       "bone": "spine_2",
       "type": "block",
@@ -676,7 +704,8 @@
         0.6094203
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_2_belly",
@@ -700,7 +729,8 @@
         0.6094203
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_2_crest",
@@ -748,7 +778,8 @@
         0.6084065
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_3_belly",
@@ -772,7 +803,8 @@
         0.6084065
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_3_crest",
@@ -820,7 +852,8 @@
         0.6053538
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_4_belly",
@@ -844,7 +877,8 @@
         0.6053538
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_4_crest",
@@ -895,6 +929,30 @@
       "lodGroup": "detail"
     },
     {
+      "id": "spine_4_ring_gem",
+      "bone": "spine_4",
+      "type": "block",
+      "blockState": "minecraft:pearlescent_froglight",
+      "translation": [
+        0,
+        0.1330381,
+        -0.1936293
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.070881,
+        0.070881,
+        0.070881
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "spine_5_scale",
       "bone": "spine_5",
       "type": "block",
@@ -916,7 +974,8 @@
         0.6035355
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_5_belly",
@@ -940,7 +999,8 @@
         0.6035355
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_5_crest",
@@ -988,7 +1048,8 @@
         0.6018334
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_6_belly",
@@ -1012,7 +1073,8 @@
         0.6018334
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_6_crest",
@@ -1060,7 +1122,8 @@
         0.5934662
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_7_belly",
@@ -1084,7 +1147,8 @@
         0.5934662
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_7_crest",
@@ -1135,6 +1199,30 @@
       "lodGroup": "detail"
     },
     {
+      "id": "spine_7_ring_gem",
+      "bone": "spine_7",
+      "type": "block",
+      "blockState": "minecraft:pearlescent_froglight",
+      "translation": [
+        0,
+        0.124919,
+        -0.1943405
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.0665552,
+        0.0665552,
+        0.0665552
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "spine_8_scale",
       "bone": "spine_8",
       "type": "block",
@@ -1156,7 +1244,8 @@
         0.5810799
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_8_belly",
@@ -1180,7 +1269,8 @@
         0.5810799
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_8_crest",
@@ -1228,7 +1318,8 @@
         0.5672157
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_9_belly",
@@ -1252,7 +1343,8 @@
         0.5672157
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_9_crest",
@@ -1300,7 +1392,8 @@
         0.5514251
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_10_belly",
@@ -1324,7 +1417,8 @@
         0.5514251
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_10_crest",
@@ -1375,6 +1469,30 @@
       "lodGroup": "detail"
     },
     {
+      "id": "spine_10_ring_gem",
+      "bone": "spine_10",
+      "type": "block",
+      "blockState": "minecraft:pearlescent_froglight",
+      "translation": [
+        0,
+        0.0994435,
+        -0.1942015
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.0529822,
+        0.0529822,
+        0.0529822
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "spine_11_scale",
       "bone": "spine_11",
       "type": "block",
@@ -1396,7 +1514,8 @@
         0.5330282
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_11_belly",
@@ -1420,7 +1539,8 @@
         0.5330282
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_11_crest",
@@ -1468,7 +1588,8 @@
         0.5143399
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_12_belly",
@@ -1492,7 +1613,8 @@
         0.5143399
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_12_crest",
@@ -1543,6 +1665,30 @@
       "lodGroup": "detail"
     },
     {
+      "id": "spine_12_ring_gem",
+      "bone": "spine_12",
+      "type": "block",
+      "blockState": "minecraft:pearlescent_froglight",
+      "translation": [
+        0,
+        0.0777469,
+        -0.193443
+      ],
+      "rotation": [
+        0,
+        0,
+        0.3826834,
+        0.9238795
+      ],
+      "scale": [
+        0.0414225,
+        0.0414225,
+        0.0414225
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "spine_13_scale",
       "bone": "spine_13",
       "type": "block",
@@ -1564,7 +1710,8 @@
         0.4981193
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "spine_13_belly",
@@ -1588,7 +1735,8 @@
         0.4981193
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "tail_fan_core",
@@ -1612,7 +1760,8 @@
         0.5684402
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "tail_fan_blade_l",
@@ -1636,7 +1785,8 @@
         0.5196935
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "tail_fan_blade_r",
@@ -1660,7 +1810,8 @@
         0.5196935
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "tail_fan_gem",
@@ -1732,7 +1883,8 @@
         0.28
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_skull",
@@ -1756,7 +1908,8 @@
         0.36
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_snout",
@@ -1780,7 +1933,32 @@
         0.26
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
+    },
+    {
+      "id": "head_snout_ridge",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:gold_block",
+      "translation": [
+        0,
+        0.065,
+        0.34
+      ],
+      "rotation": [
+        -0.0348995,
+        0,
+        0,
+        0.9993908
+      ],
+      "scale": [
+        0.11,
+        0.055,
+        0.24
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
     },
     {
       "id": "head_nose",
@@ -1828,7 +2006,8 @@
         0.16
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_crown_gem",
@@ -1924,7 +2103,8 @@
         0.2518142
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_cradle_r",
@@ -1948,7 +2128,8 @@
         0.2518142
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_void_pearl",
@@ -1972,7 +2153,8 @@
         0.18
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_pearl_ring",
@@ -2020,7 +2202,8 @@
         0.16
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "jaw_mandible",
@@ -2044,7 +2227,8 @@
         0.34
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "jaw_beard",
@@ -2143,6 +2327,30 @@
       "lodGroup": "base"
     },
     {
+      "id": "head_l_cheek_fin",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:amethyst_block",
+      "translation": [
+        -0.26,
+        -0.05,
+        -0.04
+      ],
+      "rotation": [
+        0.0296636,
+        -0.9520644,
+        0.0979721,
+        0.2882619
+      ],
+      "scale": [
+        0.056,
+        0.11,
+        0.3394184
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "head_l_horn0",
       "bone": "head",
       "type": "block",
@@ -2164,7 +2372,8 @@
         0.3417965
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_l_horn1",
@@ -2188,7 +2397,8 @@
         0.3879136
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_l_fork",
@@ -2479,6 +2689,30 @@
       "lodGroup": "base"
     },
     {
+      "id": "head_r_cheek_fin",
+      "bone": "head",
+      "type": "block",
+      "blockState": "minecraft:amethyst_block",
+      "translation": [
+        0.26,
+        -0.05,
+        -0.04
+      ],
+      "rotation": [
+        0.0296636,
+        0.9520644,
+        -0.0979721,
+        0.2882619
+      ],
+      "scale": [
+        0.056,
+        0.11,
+        0.3394184
+      ],
+      "origin": "center",
+      "lodGroup": "detail"
+    },
+    {
       "id": "head_r_horn0",
       "bone": "head",
       "type": "block",
@@ -2500,7 +2734,8 @@
         0.3417965
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_r_horn1",
@@ -2524,7 +2759,8 @@
         0.3879136
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "head_r_fork",
@@ -2764,7 +3000,8 @@
         0.3158275
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_l_fore",
@@ -2788,7 +3025,8 @@
         0.2860072
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_l_cuff",
@@ -2836,7 +3074,8 @@
         0.14
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_l_claw_0",
@@ -2932,7 +3171,8 @@
         0.3158275
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_r_fore",
@@ -2956,7 +3196,8 @@
         0.2860072
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_r_cuff",
@@ -3004,7 +3245,8 @@
         0.14
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "front_r_claw_0",
@@ -3100,7 +3342,8 @@
         0.2872618
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_l_fore",
@@ -3124,7 +3367,8 @@
         0.2739061
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_l_cuff",
@@ -3172,7 +3416,8 @@
         0.14
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_l_claw_0",
@@ -3268,7 +3513,8 @@
         0.2872618
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_r_fore",
@@ -3292,7 +3538,8 @@
         0.2739061
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_r_cuff",
@@ -3340,7 +3587,8 @@
         0.14
       ],
       "origin": "center",
-      "lodGroup": "base"
+      "lodGroup": "base",
+      "far": true
     },
     {
       "id": "rear_r_claw_0",
